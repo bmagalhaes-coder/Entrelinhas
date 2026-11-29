@@ -1,0 +1,25 @@
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Banco de dados local
+*.db
+
+# React Native / Expo
+node_modules/
+.expo/
+
+# Arquivos de configuração e ambiente
+.env
+.env.*
+!.env.example
+
+# VS Code
+.vscode/
+
+# Cache e arquivos temporários de testes/Python
+.pytest_cache/
+*.db-journal
+.DS_Store
