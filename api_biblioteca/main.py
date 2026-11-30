@@ -69,329 +69,117 @@ def verificar_senha_admin(
 
 
 # Livros iniciais
-livros_iniciais = [
-    {
-        "titulo": "Dom Casmurro",
-        "autor": "Machado de Assis",
-        "ano": 1899,
-        "categoria": "Literatura brasileira",
-        "imagem_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjyWLLIQ_M57b5jT4mv8_8eoCT-ZWKLjg_IK_YwjNAZa17RGFHLNjVkQRBII9QGl4KLqHFXPxu-I_t6jtziHnLPc_LuiZ2HMYgFa7PpJY&s=10",
-        "sinopse": "Na velhice, Bento Santiago decide reconstruir por escrito a própria história, tentando aproximar a casa em que vive da residência de sua infância. A narrativa volta ao Rio de Janeiro do século XIX, quando Bentinho cresce sob a promessa de seguir a carreira religiosa feita por sua mãe e se apaixona pela vizinha Capitolina, a inteligente e observadora Capitu. A amizade dos dois amadurece em romance, mas o casamento e a vida adulta são atravessados pela insegurança de Bento, sobretudo depois de sua amizade com Escobar. Narrado exclusivamente pela memória interessada do protagonista, o romance transforma lembranças, silêncios e interpretações em pistas ambíguas: o leitor precisa avaliar até que ponto os acontecimentos sustentam o ciúme do narrador ou revelam sua necessidade de justificar a própria desconfiança. A obra é também um estudo da memória, da desigualdade social e dos limites de uma narrativa em primeira pessoa."
-    },
-    {
-        "titulo": "O Pequeno Príncipe",
-        "autor": "Antoine de Saint-Exupéry",
-        "ano": 1943,
-        "categoria": "Fantasia",
-        "imagem_url": "https://covers.openlibrary.org/b/isbn/9780156012195-L.jpg",
-        "sinopse": "Após uma pane no avião, um piloto faz um pouso de emergência no deserto do Saara. Ali encontra um menino de outro planeta, que lhe pede o desenho de um carneiro e, aos poucos, conta a viagem que o trouxe até a Terra. O pequeno viajante deixou seu asteroide, onde cuidava de vulcões e de uma rosa de personalidade difícil, e visitou mundos habitados por adultos presos a ocupações que parecem não fazer sentido: poder, vaidade, bebida, posse e números. Na Terra, o encontro com uma raposa transforma sua compreensão dos vínculos: criar laços exige tempo, cuidado e responsabilidade. A narrativa combina aventura, humor delicado e reflexão sobre amizade, perda, afeto e a maneira como os adultos deixam de perceber o essencial. As aquarelas do próprio Saint-Exupéry fazem parte da experiência do livro e dialogam diretamente com o texto."
-    },
-    {
-        "titulo": "1984",
-        "autor": "George Orwell",
-        "ano": 1949,
-        "categoria": "Ficção científica",
-        "imagem_url": "https://covers.openlibrary.org/b/isbn/9780451524935-L.jpg",
-        "sinopse": "Winston Smith trabalha no Ministério da Verdade, em uma Londres submetida ao Partido e ao olhar permanente do Grande Irmão. Sua função é alterar documentos antigos para que o passado esteja sempre de acordo com a versão oficial do governo. Embora pareça obediente, Winston conserva dúvidas e começa a registrar pensamentos proibidos, gesto perigoso em uma sociedade que vigia não apenas as ações, mas também a linguagem e a intimidade. Ao se aproximar de Julia, ele experimenta uma forma clandestina de liberdade e tenta descobrir se ainda existe resistência organizada. O romance acompanha a escalada de vigilância, propaganda, manipulação histórica e violência institucional, mostrando como o poder procura controlar até as palavras disponíveis para pensar. A obra investiga os mecanismos que tornam a verdade vulnerável quando informação, memória e linguagem ficam sob domínio político."
-    },
-    {
-        "titulo": "A Hora da Estrela",
-        "autor": "Clarice Lispector",
-        "ano": 1977,
-        "categoria": "Literatura brasileira",
-        "imagem_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQfUbCXMFsXQuWZ0E3VqjDaJOJnSNhw0ExcbUoihH1FfPi2UCCth2chZ7WZ&s=10",
-        "sinopse": "Macabéa é uma jovem alagoana que vive no Rio de Janeiro, trabalha como datilógrafa e divide um quarto com outras mulheres. Sua rotina é marcada por pouca comida, salário baixo, saúde frágil e uma dificuldade profunda de reconhecer a própria condição. Ela escuta a Rádio Relógio, coleciona informações desconexas e tenta encontrar beleza em pequenos acontecimentos, enquanto o namorado Olímpico demonstra ambições que pouco incluem a sensibilidade dela. A história é narrada por Rodrigo S. M., escritor que se questiona sobre o direito de contar a vida de alguém tão socialmente invisível. Essa mediação torna o livro também uma reflexão sobre quem tem voz, quem é representado e como a literatura pode expor a desigualdade sem transformar a personagem em simples estatística. Publicado pouco antes da morte de Clarice Lispector, o romance une experimentação formal e crítica social."
-    },
-    {
-        "titulo": "O Hobbit",
-        "autor": "J. R. R. Tolkien",
-        "ano": 1937,
-        "categoria": "Fantasia",
-        "imagem_url": "https://covers.openlibrary.org/b/isbn/9780547928227-L.jpg",
-        "sinopse": "Bilbo Bolseiro leva uma vida confortável no Condado e não deseja aventuras, até receber a visita do mago Gandalf e de treze anões liderados por Thorin Escudo-de-Carvalho. O grupo pretende atravessar montanhas e florestas para recuperar o tesouro de seus antepassados, tomado pelo dragão Smaug. Bilbo é contratado como especialista em arrombamento, embora não tenha experiência alguma com jornadas perigosas. Durante o caminho, encontra trolls, goblins, elfos, aranhas gigantes e, nas profundezas das montanhas, uma criatura chamada Gollum, de quem obtém um anel misterioso. A viagem altera a imagem que Bilbo tem de si mesmo: sua inteligência, prudência e coragem passam a valer tanto quanto a força dos guerreiros. Tolkien constrói uma aventura rica em canções, mapas, genealogias e tradições de um mundo imaginário que depois seria ampliado em O Senhor dos Anéis."
-    },
-    {
-        "titulo": "Harry Potter e a Pedra Filosofal",
-        "autor": "J. K. Rowling",
-        "ano": 1997,
-        "categoria": "Fantasia",
-        "imagem_url": "https://covers.openlibrary.org/b/isbn/9780590353427-L.jpg",
-        "sinopse": "Harry Potter cresce na casa dos tios, tratado como um incômodo e sem explicação para os acontecimentos estranhos que parecem acompanhá-lo. Perto de completar onze anos, começa a receber cartas insistentes e descobre, por meio de Hagrid, que é um bruxo e que seus pais morreram ao enfrentar Voldemort, um feiticeiro temido. Em Hogwarts, escola de magia e bruxaria, Harry encontra amizade em Rony Weasley e Hermione Granger, conhece professores exigentes e descobre que sua história é conhecida por todo o mundo mágico. Enquanto aprende feitiços, quadribol e regras de um universo desconhecido, percebe sinais de que alguém procura a Pedra Filosofal, objeto capaz de produzir o elixir da vida. A investigação conduz o trio a desafios que exigem memória, lógica, lealdade e coragem. O livro apresenta temas que atravessam a série: pertencimento, escolhas morais e o valor dos vínculos construídos."
-    },
-    {
-        "titulo": "A Revolução dos Bichos",
-        "autor": "George Orwell",
-        "ano": 1945,
-        "categoria": "Sátira política",
-        "imagem_url": "https://covers.openlibrary.org/b/isbn/9780451526342-L.jpg",
-        "sinopse": "Cansados da exploração do proprietário humano, os animais da Granja Solar se rebelam e assumem o controle da fazenda, inspirados pelas ideias do velho Major. No início, a promessa é construir uma comunidade em que todos trabalhem e compartilhem os frutos da produção. Os porcos, considerados os mais instruídos, passam a organizar a administração, mas a disputa entre Napoleão e Bola-de-Neve transforma a revolução em luta pelo poder. Aos poucos, regras são alteradas, privilégios reaparecem e a linguagem é usada para justificar decisões que contradizem os ideais originais. Acompanhar o destino de Sansão, o cavalo trabalhador, e dos demais animais permite perceber como propaganda, medo e apagamento da memória podem converter uma promessa de igualdade em nova tirania. A fábula política de Orwell examina autoritarismo e corrupção do poder."
-    },
-    {
-        "titulo": "Orgulho e Preconceito",
-        "autor": "Jane Austen",
-        "ano": 1813,
-        "categoria": "Romance",
-        "imagem_url": "https://covers.openlibrary.org/b/isbn/9780141439518-L.jpg",
-        "sinopse": "Elizabeth Bennet é uma jovem perspicaz que vive com os pais e quatro irmãs em uma sociedade na qual o casamento determina boa parte da segurança econômica das mulheres. A chegada do rico e sociável Sr. Bingley à região movimenta a vizinhança, enquanto seu amigo, o reservado Sr. Darcy, causa uma primeira impressão de arrogância. Elizabeth passa a interpretar os gestos de Darcy a partir do orgulho ferido e das informações que recebe de terceiros; ele, por sua vez, precisa confrontar os próprios preconceitos de classe. Entre bailes, visitas, propostas e escândalos familiares, a protagonista aprende que inteligência não impede julgamentos precipitados. Jane Austen combina observação social, ironia e romance para mostrar como dinheiro, reputação, educação e expectativas de gênero influenciam escolhas individuais."
-    },
-    {
-        "titulo": "Frankenstein",
-        "autor": "Mary Shelley",
-        "ano": 1818,
-        "categoria": "Terror",
-        "imagem_url": "https://covers.openlibrary.org/b/isbn/9780141439471-L.jpg",
-        "sinopse": "Victor Frankenstein, estudante fascinado pelos limites da ciência, dedica-se a descobrir como produzir vida e consegue animar um ser formado a partir de partes humanas. Horrorizado com a aparência da criatura, abandona sua criação, que passa a enfrentar o mundo sem nome, orientação ou acolhimento. Ao aprender a linguagem e observar uma família à distância, o ser desenvolve consciência, sensibilidade e desejo de pertencimento; a rejeição repetida, porém, alimenta sua revolta. A narrativa é construída por relatos encaixados, começando com as cartas do explorador Robert Walton e passando pela versão de Victor e pela voz da criatura. Essa estrutura impede uma leitura simples de herói e monstro: o livro pergunta quem é responsável quando conhecimento e ambição avançam sem cuidado ético."
-    },
-    {
-        "titulo": "O Código Da Vinci",
-        "autor": "Dan Brown",
-        "ano": 2003,
-        "categoria": "Suspense",
-        "imagem_url": "https://covers.openlibrary.org/b/isbn/9780307474278-L.jpg",
-        "sinopse": "Quando o curador do Museu do Louvre é encontrado morto, o simbologista Robert Langdon é chamado para interpretar uma sequência de sinais deixados na cena. A criptógrafa Sophie Neveu, ligada à vítima por laços familiares, ajuda Langdon a decifrar mensagens que apontam para obras de arte, documentos e sociedades discretas. A investigação se transforma em uma corrida por Paris e outras cidades europeias, enquanto os dois tentam entender por que uma organização está disposta a matar para impedir que determinado segredo venha à tona. Dan Brown estrutura o romance em capítulos curtos, enigmas sucessivos e mudanças rápidas de cenário, combinando suspense policial com referências a arte renascentista, arquitetura, simbologia e história religiosa. As interpretações históricas apresentadas pelos personagens fazem parte da ficção e não representam consenso acadêmico."
-    },
-    {
-        "titulo": "A Menina que Roubava Livros",
-        "autor": "Markus Zusak",
-        "ano": 2005,
-        "categoria": "Drama",
-        "imagem_url": "https://covers.openlibrary.org/b/isbn/9780375842207-L.jpg",
-        "sinopse": "Na Alemanha nazista, Liesel Meminger é enviada para viver com os pais adotivos Hans e Rosa Hubermann na Rua Himmel. Durante a viagem, a morte do irmão e a separação da mãe deixam marcas que ela ainda não consegue compreender. Seu primeiro livro roubado, encontrado junto ao local do enterro, torna-se uma ligação com as palavras; Hans a ensina a ler durante a noite, no porão, e a leitura passa a oferecer abrigo em meio à propaganda e à violência. A amizade com Rudy Steiner, a presença de Max Vandenburg, um judeu escondido pela família, e os bombardeios que ameaçam o bairro ampliam o risco cotidiano. Narrada pela Morte, a história observa a capacidade das palavras de consolar, manipular e resistir. Markus Zusak acompanha a formação de Liesel sem suavizar a brutalidade histórica que cerca sua infância."
-    },
-    {
-        "titulo": "Crime e Castigo",
-        "autor": "Fiódor Dostoiévski",
-        "ano": 1866,
-        "categoria": "Literatura clássica",
-        "imagem_url": "https://covers.openlibrary.org/b/isbn/9780140449136-L.jpg",
-        "sinopse": "Rodion Raskólnikov, ex-estudante que vive em um quarto miserável de São Petersburgo, formula uma teoria segundo a qual indivíduos extraordinários poderiam ultrapassar limites morais em nome de um objetivo superior. Convencido de que uma velha agiota prejudica os outros, ele decide assassiná-la, mas o crime não produz a libertação que imaginava. A culpa, a febre, o medo de ser descoberto e a necessidade de justificar o ato passam a dominar seus dias. A relação com Sônia, jovem que enfrenta a pobreza da família, oferece um contraponto de compaixão e sofrimento, enquanto o investigador Porfíri observa as contradições do suspeito. Dostoiévski transforma a investigação policial em mergulho psicológico e filosófico sobre consciência, orgulho, miséria, responsabilidade e possibilidade de redenção."
-    },
-    {
-        "titulo": "O Grande Gatsby",
-        "autor": "F. Scott Fitzgerald",
-        "ano": 1925,
-        "categoria": "Romance",
-        "imagem_url": "https://covers.openlibrary.org/b/isbn/9780743273565-L.jpg",
-        "sinopse": "Nick Carraway muda-se para Long Island e passa a observar o universo de riqueza e ostentação que cerca seu vizinho Jay Gatsby, conhecido por festas grandiosas frequentadas por pessoas que mal sabem quem ele é. Gatsby construiu uma fortuna e uma imagem cuidadosamente encenada, mas seu objetivo íntimo é reencontrar Daisy Buchanan, prima de Nick e mulher por quem se apaixonou anos antes. Daisy está casada com Tom, herdeiro de uma família rica e habituado a exercer poder sobre os outros. À medida que Nick se aproxima dos personagens, percebe que o brilho da década de 1920 convive com desigualdade, racismo, irresponsabilidade e vazio moral. Fitzgerald usa a lembrança de Nick para examinar a distância entre sonho e realidade e o custo de tentar recuperar um passado idealizado."
-    },
-    {
-        "titulo": "Drácula",
-        "autor": "Bram Stoker",
-        "ano": 1897,
-        "categoria": "Terror",
-        "imagem_url": "https://covers.openlibrary.org/b/isbn/9780141439846-L.jpg",
-        "sinopse": "Jonathan Harker viaja à Transilvânia para tratar de negócios imobiliários com o conde Drácula e percebe que o castelo de seu anfitrião é uma prisão disfarçada de hospitalidade. Ao mesmo tempo, acontecimentos estranhos atingem a Inglaterra: uma embarcação chega à costa sem tripulação viva, Lucy Westenra adoece de forma inexplicável e o médico Seward procura ajuda para compreender o caso. A investigação reúne cartas, diários, telegramas e recortes de jornal, fazendo com que o leitor monte o quebra-cabeça a partir de diferentes vozes. O professor Van Helsing reconhece sinais de uma ameaça sobrenatural e organiza um grupo para enfrentá-la. Bram Stoker transforma o vampiro em figura de medo ligada a desejo, contágio, poder e choque entre tradição e modernidade."
-    },
-    {
-        "titulo": "Alice no País das Maravilhas",
-        "autor": "Lewis Carroll",
-        "ano": 1865,
-        "categoria": "Fantasia",
-        "imagem_url": "https://covers.openlibrary.org/b/isbn/9780141439761-L.jpg",
-        "sinopse": "Ao seguir um coelho branco apressado, Alice cai em uma toca e chega a um mundo em que tamanho, tempo, lógica e etiqueta parecem obedecer a regras próprias. Ela cresce e diminui depois de provar alimentos e bebidas, conversa com uma lagarta que questiona sua identidade, participa de um chá interminável com o Chapeleiro e encontra a autoritária Rainha de Copas. Cada encontro subverte uma convenção do mundo adulto: as palavras mudam de sentido, os argumentos são circulares e as regras são aplicadas de modo absurdo. Lewis Carroll constrói a aventura com jogos linguísticos, paradoxos e humor, explorando a curiosidade de uma criança diante de autoridades que exigem obediência sem coerência. O livro nasceu de uma história contada a Alice Liddell e foi ampliado para publicação."
-    },
-    {
-        "titulo": "O Alquimista",
-        "autor": "Paulo Coelho",
-        "ano": 1988,
-        "categoria": "Aventura",
-        "imagem_url": "https://covers.openlibrary.org/b/isbn/9780061122415-L.jpg",
-        "sinopse": "Santiago, jovem pastor andaluz, tem um sonho recorrente com um tesouro próximo às pirâmides do Egito. Ao encontrar pessoas que interpretam o sonho como um chamado, decide vender parte do rebanho e atravessar o norte da África em busca do que ainda não conhece. A jornada começa com perdas e imprevistos: ele é roubado, precisa trabalhar em uma loja de cristais e aprende a observar oportunidades onde antes via apenas obstáculos. No deserto, conhece viajantes, uma mulher por quem se apaixona e um alquimista que o incentiva a escutar a própria experiência. O romance acompanha a busca material como metáfora de amadurecimento, escolhas e sentido de vida. Paulo Coelho combina narrativa de aventura, parábolas e referências espirituais para discutir desejo, coragem e responsabilidade pelo próprio caminho."
-    },
-    {
-        "titulo": "O Sol é para Todos",
-        "autor": "Harper Lee",
-        "ano": 1960,
-        "categoria": "Drama",
-        "imagem_url": "https://covers.openlibrary.org/b/isbn/9780061120084-L.jpg",
-        "sinopse": "Scout Finch recorda sua infância na cidade fictícia de Maycomb, no Alabama, durante a Grande Depressão. Ao lado do irmão Jem e do amigo Dill, ela tenta compreender o vizinho Boo Radley, alvo de rumores, enquanto observa a rotina de uma comunidade marcada por hierarquias raciais. A vida da família muda quando Atticus Finch, pai de Scout e advogado, aceita defender Tom Robinson, um homem negro acusado de violentar uma mulher branca. O julgamento expõe o racismo institucional e a distância entre justiça formal e justiça real. Narrado pela perspectiva infantil de Scout, o romance contrasta a curiosidade e a empatia das crianças com os preconceitos sustentados pelos adultos. Harper Lee aborda coragem moral, formação ética, desigualdade e a dificuldade de enfrentar uma comunidade inteira quando ela protege uma injustiça."
-    },
-    {
-        "titulo": "O Apanhador no Campo de Centeio",
-        "autor": "J. D. Salinger",
-        "ano": 1951,
-        "categoria": "Literatura clássica",
-        "imagem_url": "https://covers.openlibrary.org/b/isbn/9780316769488-L.jpg",
-        "sinopse": "Holden Caulfield conta, em primeira pessoa e com linguagem coloquial, os dias que se seguem à sua expulsão de uma escola preparatória. Em vez de voltar imediatamente para casa e enfrentar os pais, ele passa alguns dias circulando por Nova York, encontrando conhecidos, tentando conversar com adultos e procurando alguma relação que lhe pareça sincera. Sua crítica constante ao que chama de falsidade esconde tristeza, solidão e dificuldade de lidar com a passagem da infância para a vida adulta. A lembrança da irmã Phoebe revela um lado afetuoso que contrasta com a postura defensiva do narrador. J. D. Salinger constrói um retrato de adolescência sem transformar Holden em porta-voz infalível: suas contradições fazem parte do que torna o personagem humano."
-    },
-    {
-        "titulo": "O Diário de Anne Frank",
-        "autor": "Anne Frank",
-        "ano": 1947,
-        "categoria": "Biografia",
-        "imagem_url": "https://covers.openlibrary.org/b/isbn/9780553296983-L.jpg",
-        "sinopse": "O livro reúne os registros que Anne Frank escreveu enquanto sua família e outras pessoas judias permaneceram escondidas em um anexo secreto em Amsterdã, durante a ocupação nazista dos Países Baixos. A adolescente descreve conflitos cotidianos, medo de serem descobertos, notícias da guerra, relações entre os moradores do esconderijo e o desejo de continuar estudando e escrevendo. As entradas mostram uma jovem que observa a própria transformação, discute com os adultos, pensa sobre amizade, amor, identidade e futuro e tenta preservar uma vida interior em condições extremas. A família foi descoberta em 1944; Anne morreu em Bergen-Belsen em 1945. O diário foi publicado postumamente por seu pai, Otto Frank, único sobrevivente imediato da família. É um testemunho histórico singular, não um romance ficcional."
-    },
-    {
-        "titulo": "O Cortiço",
-        "autor": "Aluísio Azevedo",
-        "ano": 1890,
-        "categoria": "Literatura brasileira",
-        "imagem_url": "https://m.media-amazon.com/images/I/61hI7QLrTkL.jpg",
-        "sinopse": "Em um cortiço do Rio de Janeiro do século XIX, o comerciante João Romão acumula dinheiro explorando o trabalho de Bertoleza e ampliando continuamente seus negócios. Ao lado do conjunto de moradias populares está o sobrado de Miranda, cuja ascensão social desperta a ambição do vizinho. A narrativa acompanha moradores de origens diversas, suas relações amorosas, conflitos, festas, disputas e estratégias de sobrevivência, fazendo do espaço coletivo quase um personagem. Rita Baiana, Jerônimo, Pombinha e outros habitantes revelam como ambiente, condições materiais e preconceitos moldam comportamentos no olhar naturalista de Aluísio Azevedo. O romance examina exploração econômica, racismo, desejo e mobilidade social, retratando a cidade como organismo em transformação."
-    },
-    {
-        "titulo": "Memórias Póstumas de Brás Cubas",
-        "autor": "Machado de Assis",
-        "ano": 1881,
-        "categoria": "Literatura brasileira",
-        "imagem_url": None,
-        "sinopse": "A narrativa acompanha Brás Cubas depois da morte: do além, ele decide contar sua vida sem a obrigação de parecer virtuoso. Em capítulos curtos, relembra a infância, os amores, a ambição política e os projetos que não deram certo, enquanto conversa ironicamente com o leitor. A forma fragmentada permite que Machado questione as convenções do romance e exponha a vaidade das elites do século XIX. O narrador tenta controlar a própria imagem, mas suas digressões revelam egoísmo, contradições e limites morais. A obra é um marco do Realismo brasileiro pela experimentação formal, pelo humor ácido e pela crítica social."
-    },
-    {
-        "titulo": "Quincas Borba",
-        "autor": "Machado de Assis",
-        "ano": 1891,
-        "categoria": "Literatura brasileira",
-        "imagem_url": None,
-        "sinopse": "Rubião herda a fortuna do filósofo Quincas Borba e deixa a cidade de Barbacena para viver no Rio de Janeiro. A mudança o aproxima do casal Cristiano Palha e Sofia, cuja gentileza esconde interesses financeiros e afetivos. Aos poucos, Rubião confunde amizade, paixão e prestígio, enquanto a filosofia do Humanitismo, criada por Quincas, funciona como sátira das justificativas usadas para legitimar a competição social. Machado constrói uma narrativa sobre ingenuidade, manipulação e desejo de ascensão, acompanhando a deterioração emocional do protagonista sem reduzir os demais personagens a figuras simples."
-    },
-    {
-        "titulo": "Voo Noturno",
-        "autor": "Antoine de Saint-Exupéry",
-        "ano": 1931,
-        "categoria": "Literatura francesa",
-        "imagem_url": None,
-        "sinopse": "Em uma companhia de correio aéreo na América do Sul, pilotos enfrentam tempestades e longas distâncias para manter as rotas noturnas em funcionamento. O diretor Rivière acredita que a regularidade do serviço depende de disciplina e coragem, mas precisa lidar com o risco real de perder seus funcionários. A trajetória do piloto Fabien, isolado em meio a uma tempestade, cruza-se com a espera angustiada de quem acompanha as notícias em terra. Saint-Exupéry transforma sua experiência na aviação postal em uma reflexão sobre dever, solidariedade, liderança e o preço humano do progresso técnico."
-    },
-    {
-        "titulo": "Homenagem à Catalunha",
-        "autor": "George Orwell",
-        "ano": 1938,
-        "categoria": "Memórias e reportagem",
-        "imagem_url": None,
-        "sinopse": "Neste relato autobiográfico, Orwell descreve sua experiência na Guerra Civil Espanhola, para a qual viajou como voluntário ao lado das forças republicanas. O autor narra a vida nas trincheiras, a camaradagem entre combatentes, a escassez de recursos e as disputas políticas que fragmentavam o campo antifascista. Depois de ser ferido, também acompanha a repressão contra grupos de esquerda em Barcelona. A obra combina observação direta e reflexão política, mostrando como propaganda, censura e rivalidades ideológicas podem distorcer a compreensão de um conflito. É um testemunho importante para entender a formação do pensamento político de Orwell."
-    },
-    {
-        "titulo": "Laços de Família",
-        "autor": "Clarice Lispector",
-        "ano": 1960,
-        "categoria": "Contos brasileiros",
-        "imagem_url": None,
-        "sinopse": "A coletânea reúne contos em que acontecimentos cotidianos provocam rupturas na percepção de personagens comuns. Uma mulher observa um cego mascando chiclete e sente sua rotina desestabilizada; outras personagens enfrentam tensões familiares, desejos reprimidos e instantes de revelação diante de situações aparentemente banais. Clarice investiga a vida interior com linguagem precisa, atenção aos gestos e mudanças súbitas de consciência. Em vez de depender de grandes aventuras, os textos revelam conflitos escondidos nas relações domésticas e sociais. O livro é uma das referências centrais da contística brasileira do século XX."
-    },
-    {
-        "titulo": "A Sociedade do Anel",
-        "autor": "J. R. R. Tolkien",
-        "ano": 1954,
-        "categoria": "Fantasia épica",
-        "imagem_url": None,
-        "sinopse": "Frodo Bolseiro recebe de Bilbo um anel que parece comum, mas logo descobre que ele é o Um Anel, instrumento de poder criado por Sauron. Para impedir que o objeto retorne ao seu criador, Frodo deixa o Condado acompanhado por amigos e passa a integrar uma jornada que reúne povos e tradições da Terra-média. A Sociedade formada em Valfenda enfrenta perseguições, dilemas e perdas enquanto tenta atravessar territórios perigosos. Tolkien combina mitologia inventada, línguas, mapas e histórias antigas para explorar amizade, coragem, tentação e responsabilidade diante de um poder que corrompe."
-    },
-    {
-        "titulo": "Harry Potter e a Câmara Secreta",
-        "autor": "J. K. Rowling",
-        "ano": 1998,
-        "categoria": "Fantasia",
-        "imagem_url": None,
-        "sinopse": "No segundo ano em Hogwarts, Harry retorna à escola apesar dos avisos de Dobby, um elfo doméstico que tenta afastá-lo de um perigo misterioso. Alunos começam a ser encontrados petrificados e mensagens anunciam a reabertura da Câmara Secreta, ligada a uma antiga lenda sobre a origem da escola. Com Rony e Hermione, Harry investiga pistas em diários, corredores e lembranças do passado de Hogwarts. A aventura amplia o universo mágico e aborda preconceito contra nascidos trouxas, memória, identidade e a diferença entre herança familiar e escolhas individuais."
-    },
-    {
-        "titulo": "Emma",
-        "autor": "Jane Austen",
-        "ano": 1815,
-        "categoria": "Romance",
-        "imagem_url": None,
-        "sinopse": "Emma Woodhouse é inteligente, rica e convencida de que possui talento para organizar a vida amorosa das pessoas ao seu redor. Ao tentar aproximar sua amiga Harriet de pretendentes que considera adequados, interpreta sinais de maneira equivocada e provoca constrangimentos. A convivência com o reservado Sr. Knightley a leva a reconhecer os próprios limites e a perceber sentimentos que não havia considerado. Jane Austen combina humor, diálogos e observação social para examinar classe, casamento, vaidade e amadurecimento, construindo uma protagonista cuja autoconfiança precisa ser confrontada pela experiência."
-    },
-    {
-        "titulo": "O Último Homem",
-        "autor": "Mary Shelley",
-        "ano": 1826,
-        "categoria": "Ficção científica",
-        "imagem_url": None,
-        "sinopse": "Ambientado no fim do século XXI imaginado pela autora, o romance acompanha Lionel Verney e seus amigos enquanto uma epidemia devastadora se espalha pelo mundo. A narrativa começa com esperanças políticas e projetos de transformação social, mas a doença desorganiza instituições, separa famílias e reduz progressivamente a população. Mary Shelley utiliza a ficção de catástrofe para refletir sobre amizade, luto, fragilidade das civilizações e limites da ambição humana. A obra também é marcada por elementos autobiográficos e pela memória de pessoas próximas à escritora, transformando o futuro imaginado em meditação sobre perda e sobrevivência."
-    },
-    {
-        "titulo": "Anjos e Demônios",
-        "autor": "Dan Brown",
-        "ano": 2000,
-        "categoria": "Suspense",
-        "imagem_url": None,
-        "sinopse": "O simbologista Robert Langdon é chamado ao CERN após a morte de um cientista e o roubo de uma substância experimental extremamente perigosa. As pistas apontam para uma sociedade secreta histórica e para uma ameaça contra o Vaticano durante a eleição de um novo papa. Ao lado da cientista Vittoria Vetra, Langdon percorre igrejas, monumentos e arquivos de Roma, tentando decifrar símbolos antes que o prazo termine. Dan Brown organiza o romance como uma corrida contra o tempo, combinando enigmas, arte, arquitetura e conspiração em uma trama de ritmo acelerado. Os elementos históricos são utilizados como matéria de ficção."
-    },
-    {
-        "titulo": "Eu Sou o Mensageiro",
-        "autor": "Markus Zusak",
-        "ano": 2002,
-        "categoria": "Drama",
-        "imagem_url": None,
-        "sinopse": "Ed Kennedy é um jovem motorista de táxi cuja vida parece limitada à rotina, às partidas de cartas e à convivência com o cachorro Doorman. Depois de impedir um assalto por acaso, começa a receber cartas de baralho com endereços e nomes, acompanhadas de mensagens que o levam a intervir na vida de desconhecidos. Cada tarefa exige que Ed observe situações de solidão, violência ou abandono e decida como pode ajudar. Markus Zusak constrói uma narrativa sobre responsabilidade e transformação pessoal, perguntando se pequenos gestos podem alterar a maneira como alguém compreende a própria existência."
-    },
-    {
-        "titulo": "O Idiota",
-        "autor": "Fiódor Dostoiévski",
-        "ano": 1869,
-        "categoria": "Literatura russa",
-        "imagem_url": None,
-        "sinopse": "O príncipe Míchkin retorna à Rússia depois de passar anos em tratamento na Suíça. Sua sinceridade, compaixão e falta de malícia contrastam com os jogos de interesse da sociedade de São Petersburgo. Ao se aproximar de Nastássia Filíppovna e Aglaia, torna-se parte de relações marcadas por orgulho, dinheiro, ciúme e sofrimento. Dostoiévski investiga o que acontece quando uma pessoa profundamente generosa entra em um ambiente que interpreta a bondade como fraqueza ou ingenuidade. O romance articula dilemas morais e psicológicos, sem oferecer respostas fáceis sobre inocência e responsabilidade."
-    },
-    {
-        "titulo": "Suave é a Noite",
-        "autor": "F. Scott Fitzgerald",
-        "ano": 1934,
-        "categoria": "Romance",
-        "imagem_url": None,
-        "sinopse": "Dick Diver é um psiquiatra promissor que vive na Riviera Francesa com Nicole, sua esposa e antiga paciente, em meio a um círculo de expatriados ricos. A chegada da jovem atriz Rosemary Hoyt altera o equilíbrio do grupo e expõe tensões que já existiam no casamento. A narrativa acompanha a ascensão e a queda de Dick, observando como ambição, dependência emocional, dinheiro e expectativas sociais podem comprometer uma identidade construída com cuidado. Fitzgerald combina observação psicológica e crítica ao privilégio para retratar o brilho frágil da vida de luxo entre as guerras."
-    },
-    {
-        "titulo": "A Joia das Sete Estrelas",
-        "autor": "Bram Stoker",
-        "ano": 1903,
-        "categoria": "Terror gótico",
-        "imagem_url": None,
-        "sinopse": "O advogado Malcolm Ross é chamado à casa do egiptólogo Abel Trelawny depois que o pesquisador é encontrado em estado misterioso, cercado por objetos ligados a uma antiga tumba. A filha de Trelawny, Margaret, participa da investigação que tenta compreender os rituais e a história de uma poderosa rainha egípcia. À medida que os personagens estudam inscrições, amuletos e relatos arqueológicos, a fronteira entre pesquisa científica e ameaça sobrenatural se torna incerta. Bram Stoker utiliza o fascínio vitoriano pelo Egito antigo para construir uma história de suspense sobre conhecimento, ambição e forças que talvez não devam ser despertadas."
-    },
-    {
-        "titulo": "Através do Espelho e o que Alice Encontrou por Lá",
-        "autor": "Lewis Carroll",
-        "ano": 1871,
-        "categoria": "Fantasia",
-        "imagem_url": None,
-        "sinopse": "Alice atravessa o espelho da sala e chega a um mundo organizado como um grande tabuleiro de xadrez, no qual precisa avançar casas até se tornar rainha. Nesse lugar, a lógica cotidiana é invertida: personagens discutem o sentido das palavras, o tempo parece agir de maneira própria e acontecimentos absurdos são tratados como naturais. Carroll explora jogos linguísticos, paradoxos e humor para questionar convenções e autoridade. A continuação amplia o universo de Alice e transforma a curiosidade da protagonista em uma aventura sobre identidade, linguagem e as regras que organizam a realidade."
-    },
-    {
-        "titulo": "Brida",
-        "autor": "Paulo Coelho",
-        "ano": 1990,
-        "categoria": "Romance espiritual",
-        "imagem_url": None,
-        "sinopse": "Brida é uma jovem irlandesa interessada em compreender sua ligação com o mundo espiritual e em descobrir o próprio caminho. Ao procurar pessoas que possam orientá-la, conhece um mago e uma mulher que ensina tradições ligadas à natureza e à intuição. O aprendizado exige escolhas, confiança e confronto com dúvidas pessoais, enquanto a protagonista tenta conciliar conhecimento, afeto e autonomia. Paulo Coelho constrói uma narrativa de formação que utiliza elementos esotéricos e simbólicos para discutir busca interior, liberdade e a maneira como diferentes experiências podem transformar a percepção de si."
-    },
-    {
-        "titulo": "Vá, Coloque um Vigia",
-        "autor": "Harper Lee",
-        "ano": 2015,
-        "categoria": "Romance",
-        "imagem_url": None,
-        "sinopse": "Jean Louise Finch, conhecida como Scout, retorna adulta à cidade de Maycomb para visitar a família. A viagem, que parecia uma reunião tranquila, torna-se um confronto com lembranças da infância e com mudanças nas posições políticas e morais das pessoas que ela admirava. Ao descobrir atitudes de seu pai e de outros moradores que entram em choque com suas convicções, precisa rever a imagem idealizada que construiu sobre a comunidade. O romance aborda amadurecimento, consciência individual, racismo e desilusão. Foi publicado décadas depois de O Sol é para Todos e apresenta personagens em outro momento de suas vidas."
-    },
-    {
-        "titulo": "Franny e Zooey",
-        "autor": "J. D. Salinger",
-        "ano": 1961,
-        "categoria": "Ficção norte-americana",
-        "imagem_url": None,
-        "sinopse": "Franny Glass, universitária, retorna para visitar a família depois de uma crise emocional provocada por sua insatisfação com a superficialidade que percebe no ambiente acadêmico. Seu irmão Zooey tenta compreender o que está acontecendo e conversa com ela sobre espiritualidade, vaidade e a dificuldade de agir com sinceridade. A obra reúne uma novela e uma narrativa centrada nos irmãos Glass, personagens recorrentes na ficção de Salinger. Com diálogos extensos e humor, o autor examina a busca por sentido e o conflito entre idealismo e vida cotidiana."
-    },
-    {
-        "titulo": "Contos do esconderijo e outras histórias",
-        "autor": "Anne Frank",
-        "ano": 1949,
-        "categoria": "Contos e escritos",
-        "imagem_url": None,
-        "sinopse": "Além do diário que a tornou conhecida, Anne Frank escreveu contos, lembranças, ensaios curtos e esboços de histórias. Esta coletânea reúne textos que permitem observar seu interesse pela escrita, sua imaginação e o modo como registrava pessoas e acontecimentos ao redor. Alguns relatos foram iniciados antes do período no esconderijo; outros refletem a rotina, os conflitos e as esperanças da adolescente durante a ocupação nazista. A leitura complementa o diário ao apresentar Anne como uma jovem escritora em formação, com projetos literários próprios, e não apenas como símbolo histórico."
-    },
-    {
-        "titulo": "Casa de Pensão",
-        "autor": "Aluísio Azevedo",
-        "ano": 1884,
-        "categoria": "Literatura brasileira",
-        "imagem_url": None,
-        "sinopse": "Amâncio, jovem maranhense que chega ao Rio de Janeiro para estudar medicina, instala-se em uma casa de pensão e passa a conviver com moradores de interesses variados. Sua formação, marcada por uma educação permissiva e por conflitos familiares, influencia as decisões que toma diante de relações amorosas e pressões sociais. A narrativa acompanha intrigas, ambição e disputas em um ambiente urbano onde reputação e dinheiro pesam sobre as escolhas. Aluísio Azevedo utiliza procedimentos naturalistas para observar a influência do meio e das condições sociais sobre os indivíduos, sem deixar de construir uma trama de tensão e crítica."
-    }
-]
-
+livros_iniciais = [{'titulo': 'A Hora da Estrela',
+  'autor': 'Clarice Lispector',
+  'ano': 1977,
+  'categoria': 'Romance brasileiro',
+  'imagem_url': 'https://covers.openlibrary.org/b/isbn/9788532508144-L.jpg',
+  'sinopse': 'Macabéa, uma jovem alagoana que trabalha como datilógrafa no Rio de Janeiro, leva uma vida de '
+             'privações quase sem perceber a própria precariedade. Divide um quarto com outras moças, '
+             'alimenta-se mal, escuta a Rádio Relógio e encontra pequenos prazeres em uma rotina que '
+             'raramente lhe oferece escolhas. Seu namoro com Olímpico, também migrante nordestino, revela '
+             'expectativas muito diferentes: ele deseja ascender socialmente, enquanto ela mal consegue '
+             'formular seus desejos. A história é contada por Rodrigo S. M., narrador que interrompe a '
+             'narrativa para questionar sua responsabilidade ao representar uma pessoa tão invisibilizada. O '
+             'romance articula pobreza, migração, linguagem e o desconforto de olhar para uma existência que '
+             'a sociedade costuma ignorar.'},
+ {'titulo': 'Perto do Coração Selvagem',
+  'autor': 'Clarice Lispector',
+  'ano': 1943,
+  'categoria': 'Romance psicológico',
+  'imagem_url': 'https://covers.openlibrary.org/b/isbn/9788532508489-L.jpg',
+  'sinopse': 'Primeiro romance de Clarice Lispector, acompanha Joana desde a infância até a vida adulta por '
+             'meio de lembranças, sensações e pensamentos que não seguem uma ordem cronológica convencional. '
+             'Órfã ainda menina, ela cresce entre a tia, o professor e, mais tarde, o marido Otávio, sem '
+             'conseguir acomodar sua inquietação às expectativas de comportamento feminino. Em vez de '
+             'organizar a personagem por acontecimentos externos, a narrativa mergulha em sua consciência: '
+             'desejos contraditórios, percepção aguda do mundo, solidão e necessidade de liberdade. A '
+             'linguagem fragmentada aproxima o leitor do movimento íntimo do pensamento e faz do livro uma '
+             'investigação sobre identidade, autonomia e a dificuldade de viver segundo formas sociais '
+             'prontas.'},
+ {'titulo': '1984',
+  'autor': 'George Orwell',
+  'ano': 1949,
+  'categoria': 'Distopia política',
+  'imagem_url': 'https://covers.openlibrary.org/b/isbn/9780451524935-L.jpg',
+  'sinopse': 'Winston Smith vive em uma Londres dominada pelo Partido, onde o Grande Irmão parece observar '
+             'cada gesto. Funcionário do Ministério da Verdade, ele altera jornais e documentos antigos para '
+             'que o passado corresponda à versão oficial do governo. A vigilância não se limita às ruas: '
+             'alcança a intimidade, as relações afetivas e até os pensamentos, enquanto a Novilíngua reduz '
+             'as possibilidades de formular ideias consideradas perigosas. Ao iniciar um diário e '
+             'aproximar-se de Julia, Winston tenta preservar uma experiência individual diante de um sistema '
+             'que exige obediência absoluta. Orwell constrói uma distopia sobre propaganda, apagamento da '
+             'memória, manipulação da linguagem e o poder de definir aquilo que uma sociedade pode '
+             'reconhecer como verdadeiro.'},
+ {'titulo': 'A Revolução dos Bichos',
+  'autor': 'George Orwell',
+  'ano': 1945,
+  'categoria': 'Fábula política',
+  'imagem_url': 'https://covers.openlibrary.org/b/isbn/9780451526342-L.jpg',
+  'sinopse': 'Na Granja do Solar, os animais expulsam o proprietário humano depois de ouvirem o velho Major '
+             'defender uma vida livre da exploração. Liderados inicialmente pelos porcos, estabelecem regras '
+             'que prometem igualdade e trabalho compartilhado. A disputa entre Napoleão e Bola-de-Neve, '
+             'porém, transforma a organização coletiva em uma luta pelo controle da fazenda. Com o passar do '
+             'tempo, os novos dirigentes acumulam privilégios, alteram os mandamentos e recorrem à '
+             'propaganda para justificar decisões que contradizem os ideais da revolta. A trajetória do '
+             'cavalo Sansão e dos demais animais revela como medo, desinformação e concentração de poder '
+             'podem reproduzir a opressão sob novas figuras. A narrativa é uma sátira ao autoritarismo e à '
+             'corrupção de projetos revolucionários.'},
+ {'titulo': 'Crime e Castigo',
+  'autor': 'Fiódor Dostoiévski',
+  'ano': 1866,
+  'categoria': 'Romance psicológico',
+  'imagem_url': 'https://covers.openlibrary.org/b/isbn/9780140449136-L.jpg',
+  'sinopse': 'Em São Petersburgo, o ex-estudante Rodion Raskólnikov vive em um quarto miserável e se '
+             'convence de que certas pessoas extraordinárias teriam o direito de ultrapassar a moral comum '
+             'em nome de um objetivo maior. Para testar essa teoria, comete um assassinato que imaginava '
+             'justificar racionalmente, mas passa a ser consumido por febre, medo, culpa e isolamento. A '
+             'investigação conduzida pelo juiz Porfíri Petrovitch se transforma em um duelo psicológico, '
+             'enquanto a presença de Sônia Marmieládova oferece a Raskólnikov uma possibilidade de '
+             'reconhecimento do sofrimento alheio. Dostoiévski examina a distância entre ideias abstratas e '
+             'responsabilidade concreta, construindo um romance intenso sobre consciência, pobreza, orgulho, '
+             'compaixão e redenção.'},
+ {'titulo': 'Os Irmãos Karamázov',
+  'autor': 'Fiódor Dostoiévski',
+  'ano': 1880,
+  'categoria': 'Romance filosófico',
+  'imagem_url': 'https://covers.openlibrary.org/b/isbn/9780374528379-L.jpg',
+  'sinopse': 'A família Karamázov é atravessada por rivalidades, ressentimentos e disputas em torno do '
+             'dinheiro e do afeto. O pai, Fiódor Pávlovitch, é um homem irresponsável; seus filhos '
+             'apresentam maneiras muito diferentes de enfrentar a existência: Dmitri é impulsivo e '
+             'passional, Ivan questiona a justiça divina diante do sofrimento humano, e Aliócha procura '
+             'orientar sua vida pela fé e pela compaixão. Quando o patriarca é assassinado, as tensões '
+             'familiares passam a integrar uma investigação criminal e moral. Mais do que um mistério, o '
+             'romance reúne debates sobre liberdade, culpa, responsabilidade, fé, niilismo e o problema do '
+             'mal. Dostoiévski dá às ideias uma dimensão dramática, fazendo-as surgir das escolhas e '
+             'contradições de personagens complexos.'},
+ {'titulo': 'O Leão, a Feiticeira e o Guarda-Roupa',
+  'autor': 'C. S. Lewis',
+  'ano': 1950,
+  'categoria': 'Fantasia',
+  'imagem_url': 'https://covers.openlibrary.org/b/isbn/9780064471046-L.jpg',
+  'sinopse': 'Durante a Segunda Guerra Mundial, os irmãos Pedro, Susana, Edmundo e Lúcia são enviados para '
+             'uma casa no campo. Ao explorar um guarda-roupa, Lúcia encontra passagem para Nárnia, um mundo '
+             'preso ao inverno provocado pela Feiticeira Branca. Quando os quatro irmãos chegam àquele '
+             'território, descobrem que a presença do leão Aslan anuncia a possibilidade de libertação, mas '
+             'também exige coragem e escolhas difíceis. A aventura combina criaturas mitológicas, jornadas e '
+             'conflitos familiares para tratar de tentação, traição, perdão e sacrifício. Lewis constrói um '
+             'universo de fantasia acessível a leitores jovens sem abandonar questões morais e simbólicas '
+             'que dão profundidade à narrativa.'},
+ {'titulo': 'Cartas de um Diabo a seu Aprendiz',
+  'autor': 'C. S. Lewis',
+  'ano': 1942,
+  'categoria': 'Sátira filosófica',
+  'imagem_url': 'https://covers.openlibrary.org/b/isbn/9780060652937-L.jpg',
+  'sinopse': 'O livro é formado por cartas fictícias de Fitafuso, um demônio experiente, ao sobrinho '
+             'Vermebile, encarregado de desviar um jovem humano de uma vida virtuosa. Em vez de apresentar '
+             'uma narrativa contínua, Lewis usa o formato epistolar para observar hábitos cotidianos, '
+             'vaidade, ressentimento, distração, relações familiares e práticas religiosas. O humor nasce da '
+             'inversão de perspectiva: aquilo que os demônios consideram estratégias eficazes permite ao '
+             'leitor reconhecer pequenas tentações e autoenganos humanos. Publicada inicialmente em '
+             'capítulos durante a Segunda Guerra Mundial, a obra combina sátira social, reflexão moral e '
+             'teologia cristã, convidando à atenção sobre as escolhas aparentemente insignificantes que '
+             'moldam o caráter.'}]
 
 
 # Inserir livros novos e atualizar as imagens dos livros existentes
