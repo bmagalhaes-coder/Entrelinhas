@@ -1,29 +1,39 @@
+"""Conexão da API com o Supabase PostgreSQL via SQLAlchemy.
+
+Configure SUPABASE_DATABASE_URL no arquivo .env da pasta api_biblioteca.
+SQLite é aceito apenas nos testes automatizados.
+"""
 import os
 from pathlib import Path
-from sqlalchemy import create_engine, text
+from dotenv import load_dotenv
+from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 BASE_DIR = Path(__file__).resolve().parent
-DATABASE_URL = os.getenv("BIBLIOTECA_DATABASE_URL", f"sqlite:///{(BASE_DIR / 'biblioteca.db').as_posix()}")
+load_dotenv(BASE_DIR / ".env")
+
+DATABASE_URL = os.getenv("SUPABASE_DATABASE_URL")
+if not DATABASE_URL:
+    # Permite importar a aplicação nos testes isolados; em execução normal,
+    # a variável precisa ser configurada para apontar ao Supabase.
+    if os.getenv("ENTRELINHAS_TESTING") == "1":
+        DATABASE_URL = "sqlite://"
+    else:
+        raise RuntimeError(
+            "SUPABASE_DATABASE_URL não configurada. Copie .env.example para .env "
+            "e informe a connection string PostgreSQL do Supabase."
+        )
+
+# Compatibilidade com URLs fornecidas pelo painel do Supabase.
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
+
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 engine = create_engine(DATABASE_URL, connect_args=connect_args, pool_pre_ping=True)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
-
-
-def atualizar_banco():
-    if not DATABASE_URL.startswith("sqlite"):
-        return
-    with engine.begin() as conn:
-        tabelas = {r[0] for r in conn.execute(text("SELECT name FROM sqlite_master WHERE type='table'")).fetchall()}
-        if "livros" in tabelas:
-            colunas = {r[1] for r in conn.execute(text("PRAGMA table_info(livros)")).fetchall()}
-            if "imagem_url" not in colunas:
-                conn.execute(text("ALTER TABLE livros ADD COLUMN imagem_url VARCHAR"))
-            if "sinopse" not in colunas:
-                conn.execute(text("ALTER TABLE livros ADD COLUMN sinopse TEXT"))
-            if "autor_id" not in colunas:
-                conn.execute(text("ALTER TABLE livros ADD COLUMN autor_id INTEGER REFERENCES autores(id) ON DELETE SET NULL"))
 
 
 def get_db():
@@ -32,6 +42,3 @@ def get_db():
         yield db
     finally:
         db.close()
-
-
-atualizar_banco()

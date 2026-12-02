@@ -144,14 +144,14 @@ livros_iniciais = [{'titulo': 'A Hora da Estrela',
   'ano': 1848,
   'categoria': 'Novela curta',
   'imagem_url': 'https://a-static.mlcdn.com.br/450pxx450px/livro-noites-brancas/magazineluiza/227193700/7381a75c12ec254752f51821bb2ab936.jpg',
-  'sinopse': 'Sob o céu iluminado das "noites brancas" de São Petersburgo (quando o sol mal se põe e a 
-  cidade parece suspensa entre o dia e o sonho), dois corações solitários se encontram por acaso à beira 
-  de um canal: ele, um jovem sonhador acostumado a viver de fantasias e a observar a vida pela janela; ela, 
-  Nástienka, uma moça sensível que chora enquanto espera, com fé silenciosa, o retorno de um grande amor. 
-  Ao longo de quatro noites mágicas e efêmeras, os dois despem a alma um para o outro, compartilhando segredos, 
-  memórias e esperanças, e entre caminhadas, promessas e a doçura de finalmente serem compreendidos, nasce um 
-  sentimento delicado e arrebatador — capaz de transformar um instante fugaz em uma lembrança para toda a vida, 
-  ainda que a realidade insista em despertá-los desse sonho.'},
+  'sinopse': ('Sob o céu iluminado das "noites brancas" de São Petersburgo (quando o sol mal se põe e a '
+             'cidade parece suspensa entre o dia e o sonho), dois corações solitários se encontram por acaso à beira '
+             'de um canal: ele, um jovem sonhador acostumado a viver de fantasias e a observar a vida pela janela; ela, '
+             'Nástienka, uma moça sensível que chora enquanto espera, com fé silenciosa, o retorno de um grande amor. '
+             'Ao longo de quatro noites mágicas e efêmeras, os dois despem a alma um para o outro, compartilhando segredos, '
+             'memórias e esperanças, e entre caminhadas, promessas e a doçura de finalmente serem compreendidos, nasce um '
+             'sentimento delicado e arrebatador — capaz de transformar um instante fugaz em uma lembrança para toda a vida, '
+             'ainda que a realidade insista em despertá-los desse sonho.')},
  {'titulo': 'As Crônicas de Nárnia: O Leão, a Feiticeira e o Guarda-Roupa',
   'autor': 'C. S. Lewis',
   'ano': 1950,
