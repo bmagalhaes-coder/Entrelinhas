@@ -52,18 +52,6 @@ Entrelinhas/
     ├── package.json
     └── .env.example
 ```
-
-## Requisitos
-
-- Conta no [Supabase](https://supabase.com/);
-- Python 3.10 ou superior;
-- Node.js e npm;
-- Git e acesso ao GitHub (para Codespaces, se necessário);
-- Expo Go no celular para teste físico, ou navegador para teste web;
-- Conexão com a internet.
-
----
-
 # 8. Tecnologias
 
 - React Native e Expo / Expo Go;
