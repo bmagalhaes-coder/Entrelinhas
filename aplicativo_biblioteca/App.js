@@ -165,26 +165,79 @@ export default function App() {
     } catch (err) { setPasswordError(err.message || 'Não foi possível validar a senha.'); }
     finally { setBusy(false); }
   }
-  async function saveBook() {
-    const year = Number(form.ano);
-    if (!form.titulo.trim() || !form.autor.trim() || !form.categoria.trim() || !form.sinopse.trim()) {
-      Alert.alert('Campos obrigatórios', 'Preencha título, autor, ano, categoria e uma sinopse detalhada.'); return;
-    }
-    if (form.sinopse.trim().length < 100) { Alert.alert('Sinopse muito curta', 'Escreva pelo menos 100 caracteres para apresentar a obra com contexto.'); return; }
-    if (!Number.isInteger(year) || year < 1 || year > 2100) { Alert.alert('Ano inválido', 'Informe um ano entre 1 e 2100.'); return; }
-    if (form.imagem_url.trim() && !/^https?:\/\//i.test(form.imagem_url.trim())) { Alert.alert('Imagem inválida', 'A URL deve começar com http:// ou https://.'); return; }
-    const payload = { ...form, titulo: form.titulo.trim(), autor: form.autor.trim(), categoria: form.categoria.trim(), ano: year, imagem_url: form.imagem_url.trim() || null, sinopse: form.sinopse.trim() };
-    setBusy(true);
-    try {
-      await api(editing ? `/livros/${editing.id}` : '/livros', {
-        method: editing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Password': adminPassword }, body: JSON.stringify(payload),
-      });
-      setFormVisible(false); setAdminPanel(false); setAdminBookSearch('');
-      await loadData(true);
-      Alert.alert('Biblioteca atualizada', editing ? 'As informações do livro foram salvas.' : 'O livro foi adicionado ao acervo.');
-    } catch (err) { Alert.alert('Não foi possível salvar', err.message); }
-    finally { setBusy(false); }
+  
+async function saveBook() {
+  const year = Number(form.ano);
+
+  if (!form.titulo.trim() || !form.autor.trim() || !form.categoria.trim() || !form.sinopse.trim()) {
+    Alert.alert('Campos obrigatórios', 'Preencha título, autor, ano, categoria e uma sinopse detalhada.');
+    return;
   }
+
+  if (form.sinopse.trim().length < 100) {
+    Alert.alert('Sinopse muito curta', 'Escreva pelo menos 100 caracteres para apresentar a obra com contexto.');
+    return;
+  }
+
+  if (!Number.isInteger(year) || year < 1 || year > 2100) {
+    Alert.alert('Ano inválido', 'Informe um ano entre 1 e 2100.');
+    return;
+  }
+
+  if (form.imagem_url.trim() && !/^https?:\/\//i.test(form.imagem_url.trim())) {
+    Alert.alert('Imagem inválida', 'A URL deve começar com http:// ou https://.');
+    return;
+  }
+
+  const payload = {
+    ...form,
+    titulo: form.titulo.trim(),
+    autor: form.autor.trim(),
+    categoria: form.categoria.trim(),
+    ano: year,
+    imagem_url: form.imagem_url.trim() || null,
+    sinopse: form.sinopse.trim()
+  };
+
+  setBusy(true);
+
+  try {
+    const resposta = await api(editing ? `/livros/${editing.id}` : '/livros', {
+      method: editing ? 'PUT' : 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Password': adminPassword
+      },
+      body: JSON.stringify(payload),
+    });
+
+    setFormVisible(false);
+    setAdminPanel(true);
+    setAdminBookSearch('');
+
+    await loadData(true);
+
+    if (resposta.autor_generico_criado) {
+      Alert.alert(
+        'Perfil de autor criado',
+        'Como esse autor ainda não estava cadastrado, criamos um perfil genérico. Acesse a área de Autores e edite o perfil para adicionar as informações corretas do autor real.'
+      );
+    } else {
+      Alert.alert(
+        'Biblioteca atualizada',
+        editing
+          ? 'As informações do livro foram salvas.'
+          : 'O livro foi adicionado ao acervo.'
+      );
+    }
+
+  } catch (err) {
+    Alert.alert('Não foi possível salvar', err.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
   function deleteBook(book) {
     Alert.alert('Excluir livro', `Deseja remover “${book.titulo}” do acervo? Esta ação não pode ser desfeita.`, [
       { text: 'Cancelar', style: 'cancel' },

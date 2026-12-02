@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text, ForeignKey
+from sqlalchemy import Column, Integer, String, Text, ForeignKey, Boolean
 from sqlalchemy.orm import relationship
 from database import Base
 
@@ -13,6 +13,7 @@ class Autor(Base):
     falecimento = Column(String(40), nullable=True)
     imagem_url = Column(String(2048), nullable=True)
     biografia = Column(Text, nullable=False, default="")
+    generico = Column(Boolean, nullable=False, default=False, server_default="false")
     livros = relationship("Livro", back_populates="autor_rel", passive_deletes=True)
 
 

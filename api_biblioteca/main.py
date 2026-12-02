@@ -294,19 +294,47 @@ def criar_autor(dados: schemas.AutorCreate, db: Session = Depends(obter_banco), 
 @app.put("/autores/{autor_id}")
 def atualizar_autor(autor_id: int, dados: schemas.AutorCreate, db: Session = Depends(obter_banco), autorizado: bool = Depends(verificar_admin)):
     autor = db.query(models.Autor).filter(models.Autor.id == autor_id).first()
+
     if autor is None:
         raise HTTPException(status_code=404, detail="Autor não encontrado.")
-    duplicado = db.query(models.Autor).filter(func.lower(models.Autor.nome) == dados.nome.lower(), models.Autor.id != autor_id).first()
+
+    duplicado = db.query(models.Autor).filter(
+        func.lower(models.Autor.nome) == dados.nome.lower(),
+        models.Autor.id != autor_id
+    ).first()
+
     if duplicado:
         raise HTTPException(status_code=409, detail="Já existe outro autor com esse nome.")
+
     nome_antigo = autor.nome
+
     for campo, valor in dados.model_dump().items():
         setattr(autor, campo, valor)
+
+    # Ao editar o perfil, ele deixa de ser considerado genérico.
+    autor.generico = False
+
     if nome_antigo != autor.nome:
-        db.query(models.Livro).filter(models.Livro.autor_id == autor_id).update({models.Livro.autor: autor.nome}, synchronize_session=False)
+        db.query(models.Livro).filter(
+            models.Livro.autor_id == autor_id
+        ).update(
+            {models.Livro.autor: autor.nome},
+            synchronize_session=False
+        )
+
     db.commit()
     db.refresh(autor)
-    return {"id": autor.id, "nome": autor.nome, "nacionalidade": autor.nacionalidade, "nascimento": autor.nascimento, "falecimento": autor.falecimento, "imagem_url": autor.imagem_url, "biografia": autor.biografia, "quantidade_livros": len(autor.livros)}
+
+    return {
+        "id": autor.id,
+        "nome": autor.nome,
+        "nacionalidade": autor.nacionalidade,
+        "nascimento": autor.nascimento,
+        "falecimento": autor.falecimento,
+        "imagem_url": autor.imagem_url,
+        "biografia": autor.biografia,
+        "quantidade_livros": len(autor.livros)
+    }
 
 
 @app.delete("/autores/{autor_id}")
@@ -392,6 +420,8 @@ def livros_depois_de(ano: int, db: Session = Depends(obter_banco)):
 
 
 # POST - Cadastrar um novo livro
+
+# POST - Cadastrar um novo livro
 @app.post("/livros", status_code=201)
 def cadastrar_livro(
     novo_livro: schemas.LivroCreate,
@@ -399,11 +429,29 @@ def cadastrar_livro(
     autorizado: bool = Depends(verificar_admin)
 ):
     dados_livro = novo_livro.model_dump()
-    autor_obj = db.query(models.Autor).filter(func.lower(models.Autor.nome) == dados_livro["autor"].lower()).first()
+
+    autor_obj = db.query(models.Autor).filter(
+        func.lower(models.Autor.nome) == dados_livro["autor"].lower()
+    ).first()
+
+    autor_generico_criado = False
+
     if autor_obj is None:
-        autor_obj = models.Autor(nome=dados_livro["autor"], nacionalidade="Não informada", biografia=f"{dados_livro['autor']} é o(a) autor(a) desta obra cadastrada na biblioteca. A ficha biográfica poderá ser complementada pela administração com informações verificadas sobre sua trajetória, contexto literário e processo de criação.")
+        autor_obj = models.Autor(
+            nome=dados_livro["autor"],
+            nacionalidade="Não informada",
+            biografia=(
+                f"{dados_livro['autor']} é o(a) autor(a) desta obra cadastrada "
+                "na biblioteca. Esta é uma ficha genérica e deve ser editada "
+                "pela administração com informações verificadas sobre o "
+                "autor real."
+            ),
+            generico=True
+        )
         db.add(autor_obj)
         db.flush()
+        autor_generico_criado = True
+
     livro = models.Livro(**dados_livro, autor_id=autor_obj.id)
 
     try:
@@ -412,11 +460,25 @@ def cadastrar_livro(
         db.refresh(livro)
     except Exception as erro:
         db.rollback()
-        raise HTTPException(status_code=500, detail="Não foi possível cadastrar o livro.") from erro
-    return livro
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível cadastrar o livro."
+        ) from erro
+
+    return {
+        "id": livro.id,
+        "titulo": livro.titulo,
+        "autor": livro.autor,
+        "autor_id": livro.autor_id,
+        "ano": livro.ano,
+        "categoria": livro.categoria,
+        "imagem_url": livro.imagem_url,
+        "sinopse": livro.sinopse,
+        "autor_generico_criado": autor_generico_criado
+    }
 
 
-# PUT - Atualizar um livro existente
+# PUT - Atualizar um livro
 @app.put("/livros/{id}")
 def atualizar_livro(
     id: int,
@@ -431,26 +493,82 @@ def atualizar_livro(
     if livro is None:
         raise HTTPException(
             status_code=404,
-            detail="Livro não encontrado"
+            detail="Livro não encontrado."
         )
 
-    dados_atualizados = dados.model_dump()
-    autor_obj = db.query(models.Autor).filter(func.lower(models.Autor.nome) == dados_atualizados["autor"].lower()).first()
-    if autor_obj is None:
-        autor_obj = models.Autor(nome=dados_atualizados["autor"], nacionalidade="Não informada", biografia=f"{dados_atualizados['autor']} é o(a) autor(a) desta obra cadastrada na biblioteca. A ficha biográfica poderá ser complementada pela administração com informações verificadas sobre sua trajetória, contexto literário e processo de criação.")
-        db.add(autor_obj)
-        db.flush()
-    for campo, valor in dados_atualizados.items():
-        setattr(livro, campo, valor)
-    livro.autor_id = autor_obj.id
+    dados_livro = dados.model_dump()
+
+    autor_antigo = None
+
+    if livro.autor_id is not None:
+        autor_antigo = db.query(models.Autor).filter(
+            models.Autor.id == livro.autor_id
+        ).first()
+
+    autor_obj = db.query(models.Autor).filter(
+        func.lower(models.Autor.nome) == dados_livro["autor"].lower()
+    ).first()
+
+    autor_generico_criado = False
 
     try:
+        if autor_obj is None:
+            autor_obj = models.Autor(
+                nome=dados_livro["autor"],
+                nacionalidade="Não informada",
+                biografia=(
+                    f"{dados_livro['autor']} é o(a) autor(a) desta obra cadastrada "
+                    "na biblioteca. Esta é uma ficha genérica e deve ser editada "
+                    "pela administração com informações verificadas sobre o "
+                    "autor real."
+                ),
+                generico=True
+            )
+            db.add(autor_obj)
+            db.flush()
+            autor_generico_criado = True
+
+        for campo, valor in dados_livro.items():
+            setattr(livro, campo, valor)
+
+        livro.autor_id = autor_obj.id
+
+        db.flush()
+
+        # Remover o perfil genérico antigo somente se não possuir outros livros.
+        if (
+            autor_antigo is not None
+            and autor_antigo.generico
+            and autor_antigo.id != autor_obj.id
+        ):
+            outros_livros = db.query(models.Livro).filter(
+                models.Livro.autor_id == autor_antigo.id
+            ).count()
+
+            if outros_livros == 0:
+                db.delete(autor_antigo)
+
         db.commit()
         db.refresh(livro)
+
     except Exception as erro:
         db.rollback()
-        raise HTTPException(status_code=500, detail="Não foi possível atualizar o livro.") from erro
-    return livro
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível atualizar o livro."
+        ) from erro
+
+    return {
+        "id": livro.id,
+        "titulo": livro.titulo,
+        "autor": livro.autor,
+        "autor_id": livro.autor_id,
+        "ano": livro.ano,
+        "categoria": livro.categoria,
+        "imagem_url": livro.imagem_url,
+        "sinopse": livro.sinopse,
+        "autor_generico_criado": autor_generico_criado
+    }
 
 
 # DELETE - Excluir um livro
@@ -480,14 +598,39 @@ def excluir_livro(
         "sinopse": livro.sinopse
     }
 
+    autor_obj = None
+
+    if livro.autor_id is not None:
+        autor_obj = db.query(models.Autor).filter(
+            models.Autor.id == livro.autor_id
+        ).first()
+
+    autor_generico_excluido = False
+
     try:
         db.delete(livro)
+        db.flush()
+
+        if autor_obj is not None and autor_obj.generico:
+            outros_livros = db.query(models.Livro).filter(
+                models.Livro.autor_id == autor_obj.id
+            ).count()
+
+            if outros_livros == 0:
+                db.delete(autor_obj)
+                autor_generico_excluido = True
+
         db.commit()
+
     except Exception as erro:
         db.rollback()
-        raise HTTPException(status_code=500, detail="Não foi possível excluir o livro.") from erro
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível excluir o livro."
+        ) from erro
 
     return {
         "mensagem": "Livro excluído com sucesso!",
-        "livro": livro_removido
+        "livro": livro_removido,
+        "autor_generico_excluido": autor_generico_excluido
     }
