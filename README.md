@@ -207,4 +207,4 @@ pytest -q
 - SQLAlchemy;
 - SQLite;
 - Pydantic;
-- Expo Go para execução no celular.
+- Expo Go para execução em dispositivo físico.
