@@ -211,9 +211,10 @@ async function saveBook() {
       body: JSON.stringify(payload),
     });
 
-    setFormVisible(false);
-    setAdminPanel(true);
-    setAdminBookSearch('');
+setFormVisible(false);
+setAdminPanel(true);
+setAdminTab('livros');
+setAdminBookSearch('');
 
     await loadData(true);
 
@@ -245,7 +246,11 @@ async function saveBook() {
         setBusy(true);
         try {
           await api(`/livros/${book.id}`, { method: 'DELETE', headers: { 'X-Admin-Password': adminPassword } });
-          setAdminPanel(false); setSelectedBook(null); await loadData(true);
+setAdminPanel(true);
+setAdminTab('livros');
+setSelectedBook(null);
+setAdminBookSearch('');
+await loadData(true);
           Alert.alert('Livro excluído', 'O registro foi removido com sucesso.');
         } catch (err) { Alert.alert('Erro ao excluir', err.message); }
         finally { setBusy(false); }
@@ -273,7 +278,11 @@ async function saveBook() {
     try {
       const payload = { ...authorForm, nome: authorForm.nome.trim(), nacionalidade: authorForm.nacionalidade.trim() || null, nascimento: authorForm.nascimento.trim() || null, falecimento: authorForm.falecimento.trim() || null, imagem_url: authorForm.imagem_url.trim() || null, biografia: authorForm.biografia.trim() };
       await api(authorEditing ? `/autores/${authorEditing.id}` : '/autores', { method: authorEditing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Password': adminPassword }, body: JSON.stringify(payload) });
-      setAuthorFormVisible(false); await loadData(true);
+      setAuthorFormVisible(false);
+      setAdminPanel(true);
+      setAdminTab('autores');
+      setAdminAuthorSearch('');
+await loadData(true);
       Alert.alert('Autores atualizados', authorEditing ? 'Os dados do autor foram salvos.' : 'O autor foi cadastrado.');
     } catch (err) { Alert.alert('Não foi possível salvar o autor', err.message); }
     finally { setBusy(false); }
@@ -347,9 +356,26 @@ async function saveBook() {
     </Modal>
 
     {}
-    <Modal visible={adminModal} transparent animationType="fade" onRequestClose={() => setAdminModal(false)}>
-      <View style={styles.overlay}><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.dialogWrap}><View style={styles.dialog}><View style={styles.dialogIcon}><Text style={styles.dialogIconText}>⌑</Text></View><Text style={styles.dialogTitle}>Acesso restrito</Text><Text style={styles.dialogCopy}>A administração é protegida. Informe a senha para cadastrar, editar ou excluir livros e autores.</Text><Field label="Senha administrativa" value={password} onChangeText={setPassword} placeholder="Digite a senha" secureTextEntry />{passwordError ? <Text style={styles.inlineError}>{passwordError}</Text> : null}<ActionButton title={busy ? 'Verificando...' : 'Entrar na administração'} onPress={verifyAdmin} disabled={busy} /><ActionButton title="Cancelar" variant="ghost" onPress={() => setAdminModal(false)} /></View></KeyboardAvoidingView></View>
-    </Modal>
+    
+<Modal visible={adminModal} transparent animationType="fade" onRequestClose={() => setAdminModal(false)}>
+  <View style={styles.overlay}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.dialogWrap}>
+      <View style={styles.dialog}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 5 }}>
+          <View style={styles.dialogIcon}>
+            <Text style={styles.dialogIconText}>⌑</Text>
+          </View>
+          <Text style={[styles.dialogTitle, { flex: 1 }]}>Acesso restrito</Text>
+        </View>
+        <Text style={styles.dialogCopy}>A administração é protegida. Informe a senha para cadastrar, editar ou excluir livros e autores.</Text>
+        <Field label="Senha administrativa" value={password} onChangeText={setPassword} placeholder="Digite a senha" secureTextEntry />
+        {passwordError ? <Text style={styles.inlineError}>{passwordError}</Text> : null}
+        <ActionButton title={busy ? 'Verificando...' : 'Entrar na administração'} onPress={verifyAdmin} disabled={busy} />
+        <ActionButton title="Cancelar" variant="ghost" onPress={() => setAdminModal(false)} />
+      </View>
+    </KeyboardAvoidingView>
+  </View>
+</Modal>
 
     {}
     <Modal visible={adminPanel} animationType="slide" onRequestClose={logoutAdmin}>
@@ -411,7 +437,7 @@ const styles = StyleSheet.create({
   authorCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.white, borderRadius: 13, borderWidth: 1, borderColor: COLORS.line, padding: 13, marginBottom: 10, gap: 13 }, avatar: { width: 54, height: 54, borderRadius: 27, backgroundColor: '#E5E9E1' }, avatarLarge: { width: 104, height: 104, borderRadius: 52, backgroundColor: '#E5E9E1' }, avatarFallback: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#E3EAE2', borderWidth: 1, borderColor: '#D2DED3' }, avatarInitials: { color: COLORS.green, fontSize: 17, fontFamily: 'serif' }, avatarInitialsLarge: { color: COLORS.green, fontSize: 30, fontFamily: 'serif' }, authorCardText: { flex: 1 }, authorName: { color: COLORS.ink, fontSize: 14, fontWeight: '700' }, authorOrigin: { color: COLORS.muted, fontSize: 11, marginTop: 4 }, authorBooks: { color: COLORS.green2, fontSize: 10, fontWeight: '700', marginTop: 7 }, chevron: { color: '#A0AAA2', fontSize: 26, paddingHorizontal: 4 },
   footer: { borderTopWidth: 1, borderTopColor: COLORS.line, paddingVertical: 10, alignItems: 'center', backgroundColor: COLORS.paper }, footerText: { color: '#9AA49D', fontSize: 8, letterSpacing: 1.8, fontWeight: '700' }, centerState: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 30, gap: 12 }, stateText: { color: COLORS.muted, textAlign: 'center', fontSize: 12, lineHeight: 19 }, errorTitle: { color: COLORS.ink, fontWeight: '700', fontSize: 16, textAlign: 'center' }, empty: { padding: 28, alignItems: 'center' }, emptyTitle: { fontFamily: 'serif', color: COLORS.ink, fontSize: 20, marginBottom: 7 },
   modalSafe: { flex: 1, backgroundColor: COLORS.paper }, modalTop: { backgroundColor: COLORS.green, paddingHorizontal: 20, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, modalEyebrow: { color: '#D7B982', fontSize: 9, letterSpacing: 2, fontWeight: '800' }, modalEyebrowLarge: { color: '#D7B982', fontSize: 13, letterSpacing: 2, fontWeight: '800' }, closeButton: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#315849', alignItems: 'center', justifyContent: 'center' }, closeText: { color: '#FFFDF7', fontSize: 25, lineHeight: 27 }, detailContent: { padding: 22, paddingBottom: 40 }, bookDetailHero: { flexDirection: 'row', gap: 18, alignItems: 'center', marginTop: 12 }, detailMeta: { flex: 1 }, detailTitle: { color: COLORS.ink, fontSize: 27, lineHeight: 32, fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif', marginTop: 7 }, detailAuthor: { color: COLORS.green2, fontSize: 13, marginTop: 8, fontWeight: '600' }, detailYear: { color: COLORS.muted, fontSize: 11, marginTop: 6 }, detailRule: { height: 1, backgroundColor: COLORS.line, marginVertical: 22 }, detailSectionTitle: { color: COLORS.green, fontSize: 19, fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif', marginBottom: 13 }, synopsis: { color: '#435149', fontSize: 14, lineHeight: 24, marginBottom: 14, textAlign: 'left' }, authorInline: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.white, padding: 12, borderRadius: 12, gap: 12 }, authorMini: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#E3EAE2', alignItems: 'center', justifyContent: 'center' }, authorMiniText: { color: COLORS.green, fontFamily: 'serif', fontSize: 14 }, authorHero: { alignItems: 'center', paddingTop: 20, paddingBottom: 5 },
-  overlay: { flex: 1, backgroundColor: 'rgba(12,25,19,0.62)', justifyContent: 'center', padding: 22 }, dialogWrap: { width: '100%', maxWidth: 430, alignSelf: 'center' }, dialog: { backgroundColor: COLORS.paper, borderRadius: 20, padding: 22 }, dialogIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: '#E3EAE2', alignItems: 'center', justifyContent: 'center', marginBottom: 15 }, dialogIconText: { color: COLORS.green, fontSize: 25 }, dialogTitle: { color: COLORS.ink, fontSize: 25, fontFamily: 'serif' }, dialogCopy: { color: COLORS.muted, fontSize: 12, lineHeight: 19, marginTop: 7, marginBottom: 18 }, fieldWrap: { marginBottom: 13 }, fieldLabel: { color: COLORS.green, fontSize: 11, fontWeight: '700', marginBottom: 6 }, input: { backgroundColor: COLORS.white, borderWidth: 1, borderColor: '#DFE3DC', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 12, color: COLORS.ink, fontSize: 13, minHeight: 45, textAlignVertical: 'top' }, inputMultiline: { minHeight: 180, lineHeight: 20 }, inlineError: { color: COLORS.red, fontSize: 11, marginBottom: 9 },
+  overlay: { flex: 1, backgroundColor: 'rgba(12,25,19,0.62)', justifyContent: 'center', padding: 22 }, dialogWrap: { width: '100%', maxWidth: 430, alignSelf: 'center' }, dialog: { backgroundColor: COLORS.paper, borderRadius: 20, padding: 22 }, dialogIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: '#E3EAE2', alignItems: 'center', justifyContent: 'center',  }, dialogIconText: { color: COLORS.green, fontSize: 25 }, dialogTitle: { color: COLORS.ink, fontSize: 25, fontFamily: 'serif' }, dialogCopy: { color: COLORS.muted, fontSize: 12, lineHeight: 19, marginTop: 7, marginBottom: 18 }, fieldWrap: { marginBottom: 13 }, fieldLabel: { color: COLORS.green, fontSize: 11, fontWeight: '700', marginBottom: 6 }, input: { backgroundColor: COLORS.white, borderWidth: 1, borderColor: '#DFE3DC', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 12, color: COLORS.ink, fontSize: 13, minHeight: 45, textAlignVertical: 'top' }, inputMultiline: { minHeight: 180, lineHeight: 20 }, inlineError: { color: COLORS.red, fontSize: 11, marginBottom: 9 },
   button: { borderRadius: 10, paddingHorizontal: 17, paddingVertical: 13, alignItems: 'center', justifyContent: 'center', marginTop: 8 }, button_primary: { backgroundColor: COLORS.green }, button_ghost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: '#D9DED7' }, buttonText: { fontSize: 12, fontWeight: '800' }, buttonText_primary: { color: '#FFFDF7' }, buttonText_ghost: { color: COLORS.green }, buttonDisabled: { opacity: 0.55 }, buttonSmall: { paddingVertical: 8, paddingHorizontal: 11 }, buttonTextSmall: { fontSize: 10 },
   adminHeading: { color: '#FFFDF7', fontSize: 23, fontFamily: 'serif', marginTop: 4 }, adminSectionTitle: { color: COLORS.green, fontSize: 20, fontFamily: 'serif', marginTop: 12, marginBottom: 5 }, adminBooksGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 10 }, adminBookCard: { width: '48%', maxWidth: '48%', flexGrow: 0, backgroundColor: COLORS.white, borderRadius: 13, borderWidth: 1, borderColor: '#EAE8E1', overflow: 'hidden', marginBottom: 14 }, authorWorksGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }, adminContent: { padding: 20, paddingBottom: 40 }, adminIntro: { color: COLORS.muted, fontSize: 12, lineHeight: 19, marginBottom: 14 }, adminSearch: { backgroundColor: COLORS.white, borderWidth: 1, borderColor: COLORS.line, borderRadius: 10, paddingHorizontal: 10, marginTop: 18, marginBottom: 8 }, adminBookRow: { flexDirection: 'row', backgroundColor: COLORS.white, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: COLORS.line, gap: 12, marginTop: 9 }, adminActions: { flexDirection: 'row', gap: 9, marginTop: 8 }, editAction: { backgroundColor: COLORS.pale, borderRadius: 7, paddingHorizontal: 12, paddingVertical: 7 }, editActionText: { color: COLORS.green, fontSize: 10, fontWeight: '800' }, deleteAction: { backgroundColor: '#F8EAE7', borderRadius: 7, paddingHorizontal: 12, paddingVertical: 7 }, deleteActionText: { color: COLORS.red, fontSize: 10, fontWeight: '800' },
   formContent: { padding: 20, paddingBottom: 45 }, formIntro: { color: COLORS.muted, fontSize: 12, lineHeight: 19, marginBottom: 18 }, formRow: { flexDirection: 'row', gap: 12 }, helperText: { color: COLORS.muted, fontSize: 10, lineHeight: 16, marginTop: -5, marginBottom: 14 }, authorBookRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.white, padding: 10, borderRadius: 11, borderWidth: 1, borderColor: COLORS.line, gap: 12, marginBottom: 9 },
