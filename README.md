@@ -70,7 +70,20 @@ pip install -r requirements.txt
 uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
-No painel **Portas**, confirme que a porta `8000` está encaminhada e com visibilidade **Pública**. Copie o endereço encaminhado, no formato `https://NOME-DO-CODESPACE-8000.app.github.dev`. Para testar, abra esse endereço no navegador; a raiz deve responder `API da Biblioteca funcionando!`.
+### 2.1. Se a porta 8000 não aparecer no painel
+
+Em alguns Codespaces, a porta não é encaminhada automaticamente. Nesse caso, adicione-a manualmente:
+
+1. No VS Code Web, abra o menu **☰** e entre em **Terminal → Portas** (em algumas versões, a aba aparece na parte inferior, ao lado de Terminal).
+2. Na área de Portas, toque em **Encaminhar uma Porta** (*Forward a Port*). Se essa opção não estiver visível, abra o menu de três pontos (`...`) do painel Portas e escolha **Encaminhar uma Porta**.
+3. Digite `8000` e confirme. A porta deve aparecer na lista.
+4. Na linha da porta `8000`, abra o menu de contexto e altere **Visibilidade** para **Pública**. Se for solicitado, confirme a alteração.
+5. Aguarde o endereço encaminhado aparecer na coluna **Endereço Local** (*Forwarded Address*). Copie esse endereço.
+
+Se estiver usando a interface móvel do navegador e não conseguir localizar a aba, ative **Versão para computador** no menu do navegador e recarregue o Codespace. Confira também se o terminal da API continua ativo e se o comando `uvicorn` foi iniciado sem erros; a porta só poderá receber a API enquanto esse processo estiver em execução.
+
+O endereço público terá formato semelhante a `https://NOME-DO-CODESPACE-8000.app.github.dev`. Abra-o no navegador: a raiz deve responder `API da Biblioteca funcionando!`. Se o Codespaces pedir autenticação ou autorização para tornar a porta pública, conclua essa etapa com a conta GitHub proprietária do ambiente.
+
 
 ### 3. Configurar e iniciar o Expo
 
