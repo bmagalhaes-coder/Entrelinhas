@@ -2,30 +2,50 @@
 
 O **Entrelinhas** é um aplicativo de biblioteca digital desenvolvido com **React Native + Expo** e uma API em **Python + FastAPI**. O aplicativo apresenta livros, capas, sinopses e perfis biográficos dos autores. A área administrativa permite cadastrar, editar e excluir livros e autores, protegida por senha.
 
+## Arquitetura
+
+O aplicativo **não acessa o banco diretamente**. Todas as operações continuam passando pela API FastAPI:
+
+```text
+Aplicativo React Native / Expo Go / Expo Web
+                  │ requisições HTTP
+                  ▼
+             API FastAPI
+          GET · POST · PUT · DELETE
+                  │ SQLAlchemy + psycopg
+                  ▼
+        Supabase PostgreSQL (nuvem)
+```
+
+O SQLite deixou de ser o banco usado pela API em execução. O arquivo `api_biblioteca/biblioteca.db` foi mantido somente como **origem opcional para importar os dados antigos** com o script de migração. A API exige a configuração `SUPABASE_DATABASE_URL` e não volta silenciosamente a usar SQLite.
+
 ## Catálogo inicial
 
-O catálogo de demonstração contém exatamente quatro autores e dois livros por autor (oito livros no total):
+O catálogo de demonstração contém quatro autores e dois livros por autor (oito livros no total):
 
 - **Clarice Lispector:** *A Hora da Estrela* e *Perto do Coração Selvagem*.
 - **George Orwell:** *1984* e *A Revolução dos Bichos*.
 - **Fiódor Dostoiévski:** *Crime e Castigo* e *Os Irmãos Karamázov*.
 - **C. S. Lewis:** *O Leão, a Feiticeira e o Guarda-Roupa* e *Cartas de um Diabo a seu Aprendiz*.
 
-As capas são carregadas por URLs do Open Library. A disponibilidade das imagens depende do serviço externo e da conexão com a internet.
+As capas são carregadas por URLs externas. A disponibilidade das imagens depende do serviço de origem e da conexão com a internet.
 
 ## Estrutura do projeto
 
 ```text
 Entrelinhas/
-├── api_biblioteca/       # API FastAPI, modelos, schemas, SQLite e testes
-│   ├── main.py
-│   ├── database.py
-│   ├── models.py
-│   ├── schemas.py
-│   ├── catalogo.py
-│   ├── biblioteca.db
-│   └── requirements.txt
-└── aplicativo_biblioteca/ # Aplicativo Expo / React Native
+├── api_biblioteca/
+│   ├── main.py                       # Endpoints FastAPI
+│   ├── database.py                   # Conexão com Supabase PostgreSQL
+│   ├── models.py                     # Tabelas autores e livros
+│   ├── schemas.py                    # Validação dos dados
+│   ├── catalogo.py                   # Biografias iniciais
+│   ├── .env.example                  # Modelo de configuração (sem segredos)
+│   ├── migrar_sqlite_para_supabase.py # Importação opcional do banco SQLite antigo
+│   ├── biblioteca.db                 # Origem da migração; não é usado pela API
+│   ├── requirements.txt
+│   └── tests/
+└── aplicativo_biblioteca/
     ├── App.js
     ├── index.js
     ├── app.json
@@ -35,164 +55,169 @@ Entrelinhas/
 
 ## Requisitos
 
-- Git e acesso ao GitHub;
-- Node.js e npm;
+- Conta no [Supabase](https://supabase.com/);
 - Python 3.10 ou superior;
+- Node.js e npm;
+- Git e acesso ao GitHub (para Codespaces, se necessário);
 - Expo Go no celular para teste físico, ou navegador para teste web;
-- Conexão com a internet para baixar dependências e capas.
+- Conexão com a internet.
 
 ---
 
-# Tutorial A — abrir no celular com GitHub Codespaces + Expo Go (um único celular)
+# 1. Criar e configurar o banco Supabase
 
-Este fluxo usa o navegador do próprio celular para acessar o GitHub Codespaces e o aplicativo Expo Go instalado no mesmo aparelho. Não exige computador nem conta Expo. O Codespaces/GitHub exige autenticação GitHub.
+1. Acesse [https://supabase.com/dashboard](https://supabase.com/dashboard) e entre na sua conta.
+2. Escolha **New project** e crie um projeto chamado, por exemplo, `entrelinhas`.
+3. Escolha uma senha forte para o banco PostgreSQL e guarde-a em local seguro. **Essa senha é diferente da senha administrativa do aplicativo.**
+4. Aguarde o projeto terminar de provisionar.
+5. No painel do projeto, abra **Project Settings → Database**.
+6. Localize **Connection string** e selecione o formato **URI**. Para uma API que mantém conexões abertas, prefira **Session pooler** (porta 5432), quando disponível.
+7. Copie a URI e substitua o marcador de senha pela senha que você criou. Se a senha tiver caracteres especiais (por exemplo `@`, `#`, `/` ou `:`), use a versão URL-encoded desses caracteres.
 
-### 1. Abrir o repositório no Codespaces
+A URI tem formato semelhante a este (é apenas um exemplo, não copie os valores):
 
-1. No navegador do celular, abra o repositório no GitHub.
-2. Toque em **Code → Codespaces** e crie/abra um Codespace.
-3. Abra o terminal integrado do VS Code Web.
-4. Se o repositório já estiver aberto, entre na pasta do projeto; ajuste o caminho se o nome da pasta for diferente.
-
-```bash
-cd /workspaces/Entrelinhas
+```text
+postgresql://postgres.PROJECT_REF:SUA_SENHA@aws-0-REGIAO.pooler.supabase.com:5432/postgres?sslmode=require
 ```
 
-### 2. Preparar e iniciar a API
+Não use a `anon key` nem a `service_role key` como senha de conexão. A API usa a conexão PostgreSQL do servidor. Não coloque a URI, a senha do banco ou chaves administrativas no `App.js`, no Expo ou em repositório público.
 
-Abra um terminal para a API: 
+# 2. Configurar a API
 
-```bash
-cd /workspaces/Entrelinhas/api_biblioteca
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --host 0.0.0.0 --port 8000
-```
-
-### 2.1. Se a porta 8000 não aparecer no painel
-
-Em alguns Codespaces, a porta não é encaminhada automaticamente. Nesse caso, adicione-a manualmente:
-
-1. No VS Code Web, abra o menu **☰** e entre em **Terminal → Portas** (em algumas versões, a aba aparece na parte inferior, ao lado de Terminal).
-2. Na área de Portas, toque em **Encaminhar uma Porta** (*Forward a Port*). Se essa opção não estiver visível, abra o menu de três pontos (`...`) do painel Portas e escolha **Encaminhar uma Porta**.
-3. Digite `8000` e confirme. A porta deve aparecer na lista.
-4. Na linha da porta `8000`, abra o menu de contexto e altere **Visibilidade** para **Pública**. Se for solicitado, confirme a alteração.
-5. Aguarde o endereço encaminhado aparecer na coluna **Endereço Local** (*Forwarded Address*). Copie esse endereço.
-
-Se estiver usando a interface móvel do navegador e não conseguir localizar a aba, ative **Versão para computador** no menu do navegador e recarregue o Codespace. Confira também se o terminal da API continua ativo e se o comando `uvicorn` foi iniciado sem erros; a porta só poderá receber a API enquanto esse processo estiver em execução.
-
-O endereço público terá formato semelhante a `https://NOME-DO-CODESPACE-8000.app.github.dev`. Abra-o no navegador: a raiz deve responder `API da Biblioteca funcionando!`. Se o Codespaces pedir autenticação ou autorização para tornar a porta pública, conclua essa etapa com a conta GitHub proprietária do ambiente.
-
-
-### 3. Configurar e iniciar o Expo
-
-Abra um segundo terminal (não encerre o terminal da API):
-
-```bash
-cd /workspaces/Entrelinhas/aplicativo_biblioteca
-npm ci
-```
-
-Crie o `.env` usando o endereço público real da porta 8000 (substitua o exemplo):
-
-```bash
-echo "EXPO_PUBLIC_API_URL=https://NOME-DO-CODESPACE-8000.app.github.dev" > .env
-```
-
-Inicie o Expo com o túnel ngrok fornecido pelo Expo CLI:
-
-```bash
-npx expo start --tunnel ngrok -c
-```
-
-Aguarde aparecer **Tunnel connected** e **Tunnel ready**. O terminal mostrará um endereço semelhante a `exp://...exp.direct`.
-
-### 4. Abrir no Expo Go no mesmo celular
-
-1. Copie o endereço `exp://...` exibido pelo terminal (não use o endereço `http://localhost:8081`).
-2. Abra o Expo Go no mesmo celular.
-3. Use a opção para inserir uma URL manualmente (*Enter URL manually*) e cole o endereço `exp://`.
-4. Mantenha os dois terminais do Codespaces ativos: a API na porta 8000 e o Metro/Expo no outro terminal.
-
-**Se a biblioteca não carregar:** confirme que a porta 8000 está pública, que o endereço no `.env` é exatamente o endereço atual da porta 8000 e que a API está ativa. Teste no navegador `https://SEU-ENDERECO-8000.app.github.dev/livros` e `/autores`. Depois reinicie o Expo com `npx expo start --tunnel ngrok -c`. O endereço do túnel Expo pode mudar quando o servidor é reiniciado; use sempre o endereço mais recente.
-
----
-
-# Tutorial B — abrir no PC usando VS Code, GitHub e navegador
-
-Este modo executa o aplicativo no navegador do computador, sem Android Studio ou emulador Android. O navegador funciona como destino web do Expo.
-
-### 1. Clonar o repositório
-
-No terminal do VS Code (ou no terminal integrado):
-
-```bash
-git clone URL_DO_REPOSITORIO
-cd Entrelinhas
-```
-
-Substitua `URL_DO_REPOSITORIO` pelo endereço HTTPS ou SSH do seu repositório GitHub.
-
-### 2. Iniciar a API
-
-Em um terminal do VS Code:
+Entre na pasta `api_biblioteca`:
 
 ```bash
 cd api_biblioteca
+```
+
+Crie um arquivo chamado `.env` copiando `.env.example`. O `.env` é local e está ignorado pelo Git:
+
+- Windows PowerShell: `Copy-Item .env.example .env`
+- macOS/Linux/Codespaces: `cp .env.example .env`
+
+Abra `api_biblioteca/.env` e substitua `SUPABASE_DATABASE_URL` pela URI copiada do painel Supabase. Defina também uma senha própria em `BIBLIOTECA_ADMIN_PASSWORD` para proteger o cadastro, a edição e a exclusão na área administrativa.
+
+Exemplo ilustrativo:
+
+```env
+SUPABASE_DATABASE_URL=postgresql://postgres.PROJECT_REF:SENHA@HOST.pooler.supabase.com:5432/postgres?sslmode=require
+BIBLIOTECA_ADMIN_PASSWORD=uma-senha-forte-e-unica
+BIBLIOTECA_CORS_ORIGINS=http://localhost:8081,http://127.0.0.1:8081,http://localhost:8082,http://127.0.0.1:8082
+```
+
+Instale as dependências e inicie a API:
+
+```bash
 python -m venv .venv
 ```
 
 Ative o ambiente virtual:
 
 - Windows PowerShell: `.venv\Scripts\Activate.ps1`
-- macOS/Linux: `source .venv/bin/activate`
+- macOS/Linux/Codespaces: `source .venv/bin/activate`
 
-Instale e inicie:
+Depois execute:
 
 ```bash
 pip install -r requirements.txt
-uvicorn main:app --reload --host 127.0.0.1 --port 8000
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-### 3. Iniciar o aplicativo web
+Na primeira inicialização, a API cria as tabelas `autores` e `livros` no Supabase e insere o catálogo de demonstração caso ainda não existam registros. Não é necessário executar SQL manualmente no editor do Supabase.
 
-Em outro terminal do VS Code:
+Confira no navegador:
+
+- `http://127.0.0.1:8000/` — status da API;
+- `http://127.0.0.1:8000/livros` — livros;
+- `http://127.0.0.1:8000/autores` — autores;
+- `http://127.0.0.1:8000/docs` — documentação interativa da API.
+
+## 2.1. Importar os dados do SQLite antigo (opcional)
+
+O ZIP mantém `api_biblioteca/biblioteca.db` com os registros locais existentes no momento da migração. Se você quiser levar esses registros para o Supabase, faça a importação **antes da primeira inicialização normal da API**, pois a API cria o catálogo inicial quando encontra o banco vazio.
+
+Com `api_biblioteca/.env` configurado e as dependências instaladas, execute dentro da pasta `api_biblioteca`:
+
+```bash
+python migrar_sqlite_para_supabase.py
+```
+
+O script copia autores e livros preservando os IDs e os vínculos, não apaga nem altera o SQLite e só aceita um Supabase vazio para evitar duplicações ou sobrescrita acidental. Se você já iniciou a API e ela inseriu o catálogo no Supabase, não execute o script: nesse caso, os dados de demonstração já foram criados. Faça backup antes de qualquer migração manual.
+
+# 3. Configurar o aplicativo Expo
+
+O aplicativo continua consumindo a API, sem conexão direta com o Supabase. Abra `aplicativo_biblioteca/.env.example`, crie um arquivo `.env` na mesma pasta e informe a URL pública/acessível da API.
+
+**Expo Web no mesmo computador que executa a API:**
+
+```env
+EXPO_PUBLIC_API_URL=http://127.0.0.1:8000
+```
+
+**Celular físico na mesma rede Wi-Fi do computador:** use o IPv4 do computador, por exemplo:
+
+```env
+EXPO_PUBLIC_API_URL=http://192.168.0.10:8000
+```
+
+**GitHub Codespaces:** use o endereço encaminhado/publicado da porta 8000, por exemplo:
+
+```env
+EXPO_PUBLIC_API_URL=https://NOME-DO-CODESPACE-8000.app.github.dev
+```
+
+O endereço do exemplo é fictício. Copie o endereço real exibido no painel **Ports** do seu Codespace. Não acrescente `/` no final.
+
+Instale e inicie o aplicativo:
 
 ```bash
 cd aplicativo_biblioteca
 npm ci
+npx expo start --tunnel ngrok -c
 ```
 
-Crie o arquivo `.env` com o endereço local da API:
+Mantenha a API em execução no primeiro terminal e o Expo no segundo. Abra o projeto pelo Expo Go usando o QR code ou a URL `exp://` apresentada pelo Expo. Para o navegador no computador, use `npx expo start --web`.
 
-```bash
-echo "EXPO_PUBLIC_API_URL=http://127.0.0.1:8000" > .env
-```
+# 4. Executar pelo celular com GitHub Codespaces + Expo Go
 
-Inicie o Expo para web:
+Este fluxo permite usar o navegador do celular para acessar o VS Code Web e o Expo Go no mesmo aparelho.
 
-```bash
-npx expo start --web
-```
+1. Abra seu repositório no GitHub e acesse **Code → Codespaces** para criar/abrir um Codespace.
+2. No terminal do Codespaces, entre na pasta `api_biblioteca`, crie o `.env` a partir do `.env.example`, preencha a conexão Supabase e instale as dependências seguindo a seção 2.
+3. Inicie a API com `uvicorn main:app --host 0.0.0.0 --port 8000`.
+4. Na aba **Ports**, encaminhe a porta `8000` e ajuste sua visibilidade para **Public** se o acesso do Expo Go precisar ocorrer pela internet. Copie o endereço público real.
+5. Em outro terminal, entre em `aplicativo_biblioteca`, crie o `.env` com `EXPO_PUBLIC_API_URL` igual ao endereço público da porta 8000 e execute `npm ci`.
+6. Inicie `npx expo start --tunnel ngrok -c` e abra a URL `exp://` no Expo Go.
+7. Mantenha os dois terminais ativos. A API precisa estar em execução para o aplicativo consultar e alterar os dados.
 
-Abra no navegador o endereço local indicado pelo Expo, normalmente `http://localhost:8081`. Deixe os dois terminais ativos enquanto testa.
+Se a biblioteca não carregar, teste primeiro o endereço público da API acrescentando `/livros` e `/autores`. Confira também se o `.env` do aplicativo aponta para a porta 8000 correta e reinicie o Expo depois de alterar o `.env`.
 
-**Observação sobre CORS:** a API já permite as origens locais `localhost` e `127.0.0.1` nas portas 8081 e 8082. Se o Expo escolher outra porta, inclua essa origem na variável `BIBLIOTECA_CORS_ORIGINS` antes de iniciar a API.
+# 5. Área administrativa e segurança
 
----
+A senha administrativa é configurada no servidor por `BIBLIOTECA_ADMIN_PASSWORD`. O valor de demonstração que existia no código não deve ser usado em uma implantação pública. A senha não é a senha do Supabase. As rotas de criação, atualização e exclusão continuam protegidas pelo cabeçalho HTTP `X-Admin-Password`.
 
-## Área administrativa
+A URI PostgreSQL deve existir somente no `.env` da API, nunca no aplicativo. Não publique o `.env`, não envie credenciais em capturas de tela e não coloque a senha do banco no GitHub. Para uso público real, configure também HTTPS e uma política de autenticação administrativa apropriada; a senha compartilhada deste projeto é uma proteção didática, não um sistema completo de gestão de usuários.
 
-A senha inicial de demonstração é `biblioteca123`. Para alterar, defina a variável de ambiente `BIBLIOTECA_ADMIN_PASSWORD` antes de iniciar a API. Em ambiente público, use uma senha forte e não publique credenciais.
+# 6. Endpoints principais
 
-A administração possui abas separadas para **Livros** e **Autores**. O botão `×` no cabeçalho fecha o painel.
+| Método | Endpoint | Finalidade |
+|---|---|---|
+| GET | `/livros` | Listar livros |
+| GET | `/livros/{id}` | Consultar um livro |
+| POST | `/livros` | Cadastrar livro (admin) |
+| PUT | `/livros/{id}` | Atualizar livro (admin) |
+| DELETE | `/livros/{id}` | Excluir livro (admin) |
+| GET | `/autores` | Listar autores |
+| GET | `/autores/{autor_id}` | Consultar autor |
+| POST | `/autores` | Cadastrar autor (admin) |
+| PUT | `/autores/{autor_id}` | Atualizar autor (admin) |
+| DELETE | `/autores/{autor_id}` | Excluir autor (admin) |
+| GET | `/autores/{autor_id}/livros` | Listar obras de um autor |
+| POST | `/admin/verificar` | Validar senha administrativa |
 
-## Banco de dados e catálogo
+# 7. Testes
 
-A API usa SQLite por padrão e cria/atualiza as tabelas ao iniciar. O arquivo `api_biblioteca/biblioteca.db` acompanha o catálogo inicial deste projeto. Se estiver reutilizando um banco antigo com dados anteriores, faça uma cópia de segurança e recrie o banco para aplicar o catálogo limpo de demonstração: pare a API e remova `api_biblioteca/biblioteca.db`; ao iniciar novamente, a API criará as tabelas e cadastrará os oito livros e quatro autores iniciais. **Isso apaga os registros locais antigos**, portanto só faça se quiser realmente reiniciar o catálogo.
-
-## Testes da API
+Os testes automatizados usam um SQLite temporário isolado, apenas como banco de teste, e não acessam nem alteram o Supabase:
 
 ```bash
 cd api_biblioteca
@@ -200,11 +225,18 @@ pip install -r requirements.txt
 pytest -q
 ```
 
-## Tecnologias
+Para validar a integração real, inicie a API apontando para o Supabase e teste listagem, consulta, cadastro, atualização e exclusão pelo aplicativo e pela documentação `/docs`. Confirme que os dados continuam no Supabase após reiniciar a API e que aparecem ao abrir o aplicativo em outro dispositivo configurado para a mesma URL da API.
 
-- React Native e Expo;
-- FastAPI;
-- SQLAlchemy;
-- SQLite;
-- Pydantic;
-- Expo Go para executar em celulares.
+# 8. Tecnologias
+
+- React Native e Expo / Expo Go;
+- Python e FastAPI;
+- SQLAlchemy (mapeamento objeto-relacional);
+- Supabase PostgreSQL (banco de dados persistente na nuvem);
+- psycopg (driver PostgreSQL);
+- Pydantic (validação de dados);
+- GitHub Codespaces (ambiente de desenvolvimento opcional).
+
+## Observação para o relatório do trabalho
+
+Descreva o Supabase como o serviço de banco de dados PostgreSQL em nuvem. A comunicação do aplicativo com os dados é realizada por requisições HTTP à API FastAPI; a API utiliza SQLAlchemy e o driver psycopg para acessar o PostgreSQL. O SQLite aparece somente como arquivo de origem opcional da migração e como banco temporário dos testes automatizados.
