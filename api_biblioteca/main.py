@@ -73,7 +73,7 @@ livros_iniciais = [{'titulo': 'A Hora da Estrela',
   'autor': 'Clarice Lispector',
   'ano': 1977,
   'categoria': 'Romance brasileiro',
-  'imagem_url': 'https://covers.openlibrary.org/b/isbn/9788532508144-L.jpg',
+  'imagem_url': 'https://storage-aws-production.publica.la/bookwire-brazil/issues/2023/05/4VHKm0N1vA0IVImR/27f82560-ff30-4d10-84e5-bac9af250099_cover.jpg',
   'sinopse': 'Macabéa, uma jovem alagoana que trabalha como datilógrafa no Rio de Janeiro, leva uma vida de '
              'privações quase sem perceber a própria precariedade. Divide um quarto com outras moças, '
              'alimenta-se mal, escuta a Rádio Relógio e encontra pequenos prazeres em uma rotina que '
@@ -87,7 +87,7 @@ livros_iniciais = [{'titulo': 'A Hora da Estrela',
   'autor': 'Clarice Lispector',
   'ano': 1943,
   'categoria': 'Romance psicológico',
-  'imagem_url': 'https://covers.openlibrary.org/b/isbn/9788532508489-L.jpg',
+  'imagem_url': 'https://m.media-amazon.com/images/I/81e94f06FcL._UF1000,1000_QL80_.jpg',
   'sinopse': 'Primeiro romance de Clarice Lispector, acompanha Joana desde a infância até a vida adulta por '
              'meio de lembranças, sensações e pensamentos que não seguem uma ordem cronológica convencional. '
              'Órfã ainda menina, ela cresce entre a tia, o professor e, mais tarde, o marido Otávio, sem '
@@ -101,7 +101,7 @@ livros_iniciais = [{'titulo': 'A Hora da Estrela',
   'autor': 'George Orwell',
   'ano': 1949,
   'categoria': 'Distopia política',
-  'imagem_url': 'https://covers.openlibrary.org/b/isbn/9780451524935-L.jpg',
+  'imagem_url': 'https://d1b6q258gtjyuy.cloudfront.net/Custom/Content/Products/01/98/0198_1984-george-orwell-p1647-p198_l6_638584485259583519.webp',
   'sinopse': 'Winston Smith vive em uma Londres dominada pelo Partido, onde o Grande Irmão parece observar '
              'cada gesto. Funcionário do Ministério da Verdade, ele altera jornais e documentos antigos para '
              'que o passado corresponda à versão oficial do governo. A vigilância não se limita às ruas: '
@@ -115,7 +115,7 @@ livros_iniciais = [{'titulo': 'A Hora da Estrela',
   'autor': 'George Orwell',
   'ano': 1945,
   'categoria': 'Fábula política',
-  'imagem_url': 'https://covers.openlibrary.org/b/isbn/9780451526342-L.jpg',
+  'imagem_url': 'https://m.media-amazon.com/images/I/91BsZhxCRjL._AC_UF1000,1000_QL80_.jpg',
   'sinopse': 'Na Granja do Solar, os animais expulsam o proprietário humano depois de ouvirem o velho Major '
              'defender uma vida livre da exploração. Liderados inicialmente pelos porcos, estabelecem regras '
              'que prometem igualdade e trabalho compartilhado. A disputa entre Napoleão e Bola-de-Neve, '
@@ -129,7 +129,7 @@ livros_iniciais = [{'titulo': 'A Hora da Estrela',
   'autor': 'Fiódor Dostoiévski',
   'ano': 1866,
   'categoria': 'Romance psicológico',
-  'imagem_url': 'https://covers.openlibrary.org/b/isbn/9780140449136-L.jpg',
+  'imagem_url': 'https://acdn-us.mitiendanube.com/stores/005/000/047/products/f330279a5962f90b9425862740618157-602cb4404ddaa25f0717407690411584-1024-1024.webp',
   'sinopse': 'Em São Petersburgo, o ex-estudante Rodion Raskólnikov vive em um quarto miserável e se '
              'convence de que certas pessoas extraordinárias teriam o direito de ultrapassar a moral comum '
              'em nome de um objetivo maior. Para testar essa teoria, comete um assassinato que imaginava '
@@ -139,25 +139,24 @@ livros_iniciais = [{'titulo': 'A Hora da Estrela',
              'reconhecimento do sofrimento alheio. Dostoiévski examina a distância entre ideias abstratas e '
              'responsabilidade concreta, construindo um romance intenso sobre consciência, pobreza, orgulho, '
              'compaixão e redenção.'},
- {'titulo': 'Os Irmãos Karamázov',
+ {'titulo': 'Noites Brancas',
   'autor': 'Fiódor Dostoiévski',
-  'ano': 1880,
-  'categoria': 'Romance filosófico',
-  'imagem_url': 'https://covers.openlibrary.org/b/isbn/9780374528379-L.jpg',
-  'sinopse': 'A família Karamázov é atravessada por rivalidades, ressentimentos e disputas em torno do '
-             'dinheiro e do afeto. O pai, Fiódor Pávlovitch, é um homem irresponsável; seus filhos '
-             'apresentam maneiras muito diferentes de enfrentar a existência: Dmitri é impulsivo e '
-             'passional, Ivan questiona a justiça divina diante do sofrimento humano, e Aliócha procura '
-             'orientar sua vida pela fé e pela compaixão. Quando o patriarca é assassinado, as tensões '
-             'familiares passam a integrar uma investigação criminal e moral. Mais do que um mistério, o '
-             'romance reúne debates sobre liberdade, culpa, responsabilidade, fé, niilismo e o problema do '
-             'mal. Dostoiévski dá às ideias uma dimensão dramática, fazendo-as surgir das escolhas e '
-             'contradições de personagens complexos.'},
- {'titulo': 'O Leão, a Feiticeira e o Guarda-Roupa',
+  'ano': 1848,
+  'categoria': 'Novela curta',
+  'imagem_url': 'https://a-static.mlcdn.com.br/450pxx450px/livro-noites-brancas/magazineluiza/227193700/7381a75c12ec254752f51821bb2ab936.jpg',
+  'sinopse': 'Sob o céu iluminado das "noites brancas" de São Petersburgo (quando o sol mal se põe e a 
+  cidade parece suspensa entre o dia e o sonho), dois corações solitários se encontram por acaso à beira 
+  de um canal: ele, um jovem sonhador acostumado a viver de fantasias e a observar a vida pela janela; ela, 
+  Nástienka, uma moça sensível que chora enquanto espera, com fé silenciosa, o retorno de um grande amor. 
+  Ao longo de quatro noites mágicas e efêmeras, os dois despem a alma um para o outro, compartilhando segredos, 
+  memórias e esperanças, e entre caminhadas, promessas e a doçura de finalmente serem compreendidos, nasce um 
+  sentimento delicado e arrebatador — capaz de transformar um instante fugaz em uma lembrança para toda a vida, 
+  ainda que a realidade insista em despertá-los desse sonho.'},
+ {'titulo': 'As Crônicas de Nárnia: O Leão, a Feiticeira e o Guarda-Roupa',
   'autor': 'C. S. Lewis',
   'ano': 1950,
   'categoria': 'Fantasia',
-  'imagem_url': 'https://covers.openlibrary.org/b/isbn/9780064471046-L.jpg',
+  'imagem_url': 'https://m.media-amazon.com/images/I/A1N4iMuqIRL._UF1000,1000_QL80_.jpg',
   'sinopse': 'Durante a Segunda Guerra Mundial, os irmãos Pedro, Susana, Edmundo e Lúcia são enviados para '
              'uma casa no campo. Ao explorar um guarda-roupa, Lúcia encontra passagem para Nárnia, um mundo '
              'preso ao inverno provocado pela Feiticeira Branca. Quando os quatro irmãos chegam àquele '
@@ -170,7 +169,7 @@ livros_iniciais = [{'titulo': 'A Hora da Estrela',
   'autor': 'C. S. Lewis',
   'ano': 1942,
   'categoria': 'Sátira filosófica',
-  'imagem_url': 'https://covers.openlibrary.org/b/isbn/9780060652937-L.jpg',
+  'imagem_url': 'https://m.media-amazon.com/images/I/91w74bA251L.jpg',
   'sinopse': 'O livro é formado por cartas fictícias de Fitafuso, um demônio experiente, ao sobrinho '
              'Vermebile, encarregado de desviar um jovem humano de uma vida virtuosa. Em vez de apresentar '
              'uma narrativa contínua, Lewis usa o formato epistolar para observar hábitos cotidianos, '
