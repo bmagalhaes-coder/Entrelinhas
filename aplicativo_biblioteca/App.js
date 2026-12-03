@@ -30,6 +30,25 @@ async function api(path, options = {}) {
   return data;
 }
 
+function notify(title, message) {
+  if (Platform.OS === 'web' && typeof globalThis.alert === 'function') {
+    globalThis.alert(`${title}\n\n${message}`);
+    return;
+  }
+  Alert.alert(title, message);
+}
+
+function confirmAction(title, message, onConfirm) {
+  if (Platform.OS === 'web' && typeof globalThis.confirm === 'function') {
+    if (globalThis.confirm(`${title}\n\n${message}`)) onConfirm();
+    return;
+  }
+  Alert.alert(title, message, [
+    { text: 'Cancelar', style: 'cancel' },
+    { text: 'Excluir', style: 'destructive', onPress: onConfirm },
+  ]);
+}
+
 function initials(name = '') {
   return name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 }
@@ -115,6 +134,7 @@ export default function App() {
     const q = busca.trim().toLocaleLowerCase('pt-BR');
     return livros.filter((b) => `${b.titulo} ${b.autor} ${b.categoria}`.toLocaleLowerCase('pt-BR').includes(q));
   }, [livros, busca]);
+
   const filteredAuthors = useMemo(() => {
     const q = busca.trim().toLocaleLowerCase('pt-BR');
     return autores.filter((a) => `${a.nome} ${a.nacionalidade || ''}`.toLocaleLowerCase('pt-BR').includes(q));
@@ -127,7 +147,7 @@ export default function App() {
       const fresh = await api(`/livros/${book.id}`);
       setSelectedBook(fresh);
     } catch (err) {
-      Alert.alert('Não foi possível consultar a obra', err.message);
+      notify('Não foi possível consultar a obra', err.message);
       setSelectedBook(null);
     } finally { setDetailLoading(false); }
   }
@@ -138,7 +158,7 @@ export default function App() {
       const fresh = await api(`/autores/${author.id}`);
       setSelectedAuthor(fresh);
     } catch (err) {
-      Alert.alert('Não foi possível consultar o autor', err.message);
+      notify('Não foi possível consultar o autor', err.message);
       setSelectedAuthor(null);
     }
   }
@@ -149,6 +169,7 @@ export default function App() {
     setForm({ titulo: '', autor: '', ano: '', categoria: '', imagem_url: '', sinopse: '' });
     setFormVisible(true);
   }
+
   function openEdit(book) {
     setAdminPanel(false);
     setEditing(book);
@@ -156,6 +177,7 @@ export default function App() {
     setSelectedBook(null);
     setFormVisible(true);
   }
+
   async function verifyAdmin() {
     if (!password.trim()) { setPasswordError('Digite a senha administrativa.'); return; }
     setBusy(true); setPasswordError('');
@@ -165,140 +187,194 @@ export default function App() {
     } catch (err) { setPasswordError(err.message || 'Não foi possível validar a senha.'); }
     finally { setBusy(false); }
   }
-  
-async function saveBook() {
-  const year = Number(form.ano);
 
-  if (!form.titulo.trim() || !form.autor.trim() || !form.categoria.trim() || !form.sinopse.trim()) {
-    Alert.alert('Campos obrigatórios', 'Preencha título, autor, ano, categoria e uma sinopse detalhada.');
-    return;
-  }
+  async function saveBook() {
+    const year = Number(form.ano);
 
-  if (form.sinopse.trim().length < 100) {
-    Alert.alert('Sinopse muito curta', 'Escreva pelo menos 100 caracteres para apresentar a obra com contexto.');
-    return;
-  }
-
-  if (!Number.isInteger(year) || year < 1 || year > 2100) {
-    Alert.alert('Ano inválido', 'Informe um ano entre 1 e 2100.');
-    return;
-  }
-
-  if (form.imagem_url.trim() && !/^https?:\/\//i.test(form.imagem_url.trim())) {
-    Alert.alert('Imagem inválida', 'A URL deve começar com http:// ou https://.');
-    return;
-  }
-
-  const payload = {
-    ...form,
-    titulo: form.titulo.trim(),
-    autor: form.autor.trim(),
-    categoria: form.categoria.trim(),
-    ano: year,
-    imagem_url: form.imagem_url.trim() || null,
-    sinopse: form.sinopse.trim()
-  };
-
-  setBusy(true);
-
-  try {
-    const resposta = await api(editing ? `/livros/${editing.id}` : '/livros', {
-      method: editing ? 'PUT' : 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Admin-Password': adminPassword
-      },
-      body: JSON.stringify(payload),
-    });
-
-setFormVisible(false);
-setAdminPanel(true);
-setAdminTab('livros');
-setAdminBookSearch('');
-
-    await loadData(true);
-
-    if (resposta.autor_generico_criado) {
-      Alert.alert(
-        'Perfil de autor criado',
-        'Como esse autor ainda não estava cadastrado, criamos um perfil genérico. Acesse a área de Autores e edite o perfil para adicionar as informações corretas do autor real.'
-      );
-    } else {
-      Alert.alert(
-        'Biblioteca atualizada',
-        editing
-          ? 'As informações do livro foram salvas.'
-          : 'O livro foi adicionado ao acervo.'
-      );
+    if (!form.titulo.trim() || !form.autor.trim() || !form.categoria.trim() || !form.sinopse.trim()) {
+      notify('Campos obrigatórios', 'Preencha título, autor, ano, categoria e uma sinopse detalhada.');
+      return;
     }
 
-  } catch (err) {
-    Alert.alert('Não foi possível salvar', err.message);
-  } finally {
-    setBusy(false);
+    if (form.sinopse.trim().length < 100) {
+      notify('Sinopse muito curta', 'Escreva pelo menos 100 caracteres para apresentar a obra com contexto.');
+      return;
+    }
+
+    if (!Number.isInteger(year) || year < 1 || year > 2100) {
+      notify('Ano inválido', 'Informe um ano entre 1 e 2100.');
+      return;
+    }
+
+    if (form.imagem_url.trim() && !/^https?:\/\//i.test(form.imagem_url.trim())) {
+      notify('Imagem inválida', 'A URL deve começar com http:// ou https://.');
+      return;
+    }
+
+    const payload = {
+      ...form,
+      titulo: form.titulo.trim(),
+      autor: form.autor.trim(),
+      categoria: form.categoria.trim(),
+      ano: year,
+      imagem_url: form.imagem_url.trim() || null,
+      sinopse: form.sinopse.trim()
+    };
+
+    setBusy(true);
+
+    try {
+      const resposta = await api(editing ? `/livros/${editing.id}` : '/livros', {
+        method: editing ? 'PUT' : 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Password': adminPassword
+        },
+        body: JSON.stringify(payload),
+      });
+
+      setFormVisible(false);
+      setAdminPanel(true);
+      setAdminTab('livros');
+      setAdminBookSearch('');
+
+      await loadData(true);
+
+      if (resposta.autor_generico_criado) {
+        notify(
+          'Perfil de autor criado',
+          'Como esse autor ainda não estava cadastrado, criamos um perfil genérico. Acesse a área de Autores e edite o perfil para adicionar as informações corretas do autor real.'
+        );
+      } else {
+        notify(
+          'Biblioteca atualizada',
+          editing
+            ? 'As informações do livro foram salvas.'
+            : 'O livro foi adicionado ao acervo.'
+        );
+      }
+
+    } catch (err) {
+      notify('Não foi possível salvar', err.message);
+    } finally {
+      setBusy(false);
+    }
   }
-}
 
   function deleteBook(book) {
-    Alert.alert('Excluir livro', `Deseja remover “${book.titulo}” do acervo? Esta ação não pode ser desfeita.`, [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Excluir', style: 'destructive', onPress: async () => {
+    confirmAction(
+      'Excluir livro',
+      `Deseja remover “${book.titulo}” do acervo? Esta ação não pode ser desfeita.`,
+      async () => {
         setBusy(true);
         try {
-          await api(`/livros/${book.id}`, { method: 'DELETE', headers: { 'X-Admin-Password': adminPassword } });
-setAdminPanel(true);
-setAdminTab('livros');
-setSelectedBook(null);
-setAdminBookSearch('');
-await loadData(true);
-          Alert.alert('Livro excluído', 'O registro foi removido com sucesso.');
-        } catch (err) { Alert.alert('Erro ao excluir', err.message); }
-        finally { setBusy(false); }
-      } },
-    ]);
+          await api(`/livros/${book.id}`, {
+            method: 'DELETE',
+            headers: { 'X-Admin-Password': adminPassword },
+          });
+          setAdminPanel(true);
+          setAdminTab('livros');
+          setSelectedBook(null);
+          setAdminBookSearch('');
+          await loadData(true);
+          notify('Livro excluído', 'O registro foi removido com sucesso.');
+        } catch (err) {
+          notify('Erro ao excluir', err.message || 'Não foi possível excluir o livro.');
+        } finally {
+          setBusy(false);
+        }
+      },
+    );
   }
+
   function openAuthorCreate() {
     setAuthorEditing(null);
     setAuthorForm({ nome: '', nacionalidade: '', nascimento: '', falecimento: '', imagem_url: '', biografia: '' });
     setAuthorFormVisible(true);
   }
+
   function openAuthorEdit(author) {
     setAuthorEditing(author);
     setAuthorForm({ nome: author.nome || '', nacionalidade: author.nacionalidade || '', nascimento: author.nascimento || '', falecimento: author.falecimento || '', imagem_url: author.imagem_url || '', biografia: author.biografia || '' });
     setAuthorFormVisible(true);
   }
+
   async function saveAuthor() {
     if (authorForm.nome.trim().length < 2 || authorForm.biografia.trim().length < 40) {
-      Alert.alert('Dados incompletos', 'Informe o nome e uma biografia com pelo menos 40 caracteres.'); return;
+      notify('Dados incompletos', 'Informe o nome e uma biografia com pelo menos 40 caracteres.'); return;
     }
+
     if (authorForm.imagem_url.trim() && !/^https?:\/\//i.test(authorForm.imagem_url.trim())) {
-      Alert.alert('Imagem inválida', 'A URL deve começar com http:// ou https://.'); return;
+      notify('Imagem inválida', 'A URL deve começar com http:// ou https://.'); return;
     }
+
     setBusy(true);
     try {
-      const payload = { ...authorForm, nome: authorForm.nome.trim(), nacionalidade: authorForm.nacionalidade.trim() || null, nascimento: authorForm.nascimento.trim() || null, falecimento: authorForm.falecimento.trim() || null, imagem_url: authorForm.imagem_url.trim() || null, biografia: authorForm.biografia.trim() };
-      await api(authorEditing ? `/autores/${authorEditing.id}` : '/autores', { method: authorEditing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Password': adminPassword }, body: JSON.stringify(payload) });
+      const payload = {
+        ...authorForm,
+        nome: authorForm.nome.trim(),
+        nacionalidade: authorForm.nacionalidade.trim() || null,
+        nascimento: authorForm.nascimento.trim() || null,
+        falecimento: authorForm.falecimento.trim() || null,
+        imagem_url: authorForm.imagem_url.trim() || null,
+        biografia: authorForm.biografia.trim()
+      };
+
+      await api(authorEditing ? `/autores/${authorEditing.id}` : '/autores', {
+        method: authorEditing ? 'PUT' : 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Password': adminPassword
+        },
+        body: JSON.stringify(payload)
+      });
+
       setAuthorFormVisible(false);
       setAdminPanel(true);
       setAdminTab('autores');
       setAdminAuthorSearch('');
-await loadData(true);
-      Alert.alert('Autores atualizados', authorEditing ? 'Os dados do autor foram salvos.' : 'O autor foi cadastrado.');
-    } catch (err) { Alert.alert('Não foi possível salvar o autor', err.message); }
-    finally { setBusy(false); }
+      await loadData(true);
+      notify('Autores atualizados', authorEditing ? 'Os dados do autor foram salvos.' : 'O autor foi cadastrado.');
+    } catch (err) {
+      notify('Não foi possível salvar o autor', err.message);
+    } finally {
+      setBusy(false);
+    }
   }
+
   function deleteAuthor(author) {
-    Alert.alert('Excluir autor', `Deseja excluir ${author.nome}? Autores vinculados a livros não podem ser excluídos.`, [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Excluir', style: 'destructive', onPress: async () => {
+    confirmAction(
+      'Excluir autor',
+      `Deseja excluir ${author.nome}? Autores vinculados a livros não podem ser excluídos.`,
+      async () => {
         setBusy(true);
-        try { await api(`/autores/${author.id}`, { method: 'DELETE', headers: { 'X-Admin-Password': adminPassword } }); await loadData(true); Alert.alert('Autor excluído', 'O registro foi removido.'); }
-        catch (err) { Alert.alert('Não foi possível excluir', err.message); }
-        finally { setBusy(false); }
-      } },
-    ]);
+        try {
+          await api(`/autores/${author.id}`, {
+            method: 'DELETE',
+            headers: { 'X-Admin-Password': adminPassword },
+          });
+          setAdminPanel(true);
+          setAdminTab('autores');
+          setSelectedAuthor(null);
+          setAdminAuthorSearch('');
+          await loadData(true);
+          notify('Autor excluído', 'O registro foi removido.');
+        } catch (err) {
+          notify('Não foi possível excluir', err.message || 'Verifique se o autor ainda possui livros vinculados.');
+        } finally {
+          setBusy(false);
+        }
+      },
+    );
   }
-  function logoutAdmin() { setAdminPanel(false); setAdminPassword(''); setPassword(''); setAdminBookSearch(''); setAdminAuthorSearch(''); }
+
+  function logoutAdmin() {
+    setAdminPanel(false);
+    setAdminPassword('');
+    setPassword('');
+    setAdminBookSearch('');
+    setAdminAuthorSearch('');
+  }
 
   const listHeader = tab === 'livros'
     ? <SectionHeader eyebrow="" title="Encontre sua próxima leitura" subtitle={`${livros.length} obras disponíveis no catálogo`} />
@@ -307,117 +383,321 @@ await loadData(true);
   function renderBook({ item }) {
     return <Pressable onPress={() => openBook(item)} style={({ pressed }) => [styles.bookCard, pressed && { opacity: 0.9 }]}>
       <Cover uri={item.imagem_url} title={item.titulo} />
-      <View style={styles.bookInfo}><Text style={styles.bookCategory}>{item.categoria}</Text><Text style={styles.bookTitle} numberOfLines={2}>{item.titulo}</Text><Text style={styles.bookAuthor} numberOfLines={1}>{item.autor}</Text><Text style={styles.bookYear}>{item.ano}</Text></View>
+      <View style={styles.bookInfo}>
+        <Text style={styles.bookCategory}>{item.categoria}</Text>
+        <Text style={styles.bookTitle} numberOfLines={2}>{item.titulo}</Text>
+        <Text style={styles.bookAuthor} numberOfLines={1}>{item.autor}</Text>
+        <Text style={styles.bookYear}>{item.ano}</Text>
+      </View>
     </Pressable>;
   }
+
   function renderAuthor({ item }) {
     return <Pressable onPress={() => openAuthor(item)} style={({ pressed }) => [styles.authorCard, pressed && { opacity: 0.9 }]}>
-      <AuthorAvatar author={item} /><View style={styles.authorCardText}><Text style={styles.authorName}>{item.nome}</Text><Text style={styles.authorOrigin}>{item.nacionalidade || 'Nacionalidade não informada'}{item.nascimento ? ` · ${item.nascimento.slice(-4)}` : ''}</Text><Text style={styles.authorBooks}>{item.quantidade_livros || 0} {(item.quantidade_livros || 0) === 1 ? 'obra no acervo' : 'obras no acervo'}</Text></View><Text style={styles.chevron}>›</Text>
+      <AuthorAvatar author={item} />
+      <View style={styles.authorCardText}>
+        <Text style={styles.authorName}>{item.nome}</Text>
+        <Text style={styles.authorOrigin}>{item.nacionalidade || 'Nacionalidade não informada'}{item.nascimento ? ` · ${item.nascimento.slice(-4)}` : ''}</Text>
+        <Text style={styles.authorBooks}>{item.quantidade_livros || 0} {(item.quantidade_livros || 0) === 1 ? 'obra no acervo' : 'obras no acervo'}</Text>
+      </View>
+      <Text style={styles.chevron}>›</Text>
     </Pressable>;
   }
+
   const visibleBooksAdmin = livros.filter((b) => `${b.titulo} ${b.autor}`.toLowerCase().includes(adminBookSearch.toLowerCase()));
   const visibleAuthorsAdmin = autores.filter((a) => a.nome.toLowerCase().includes(adminAuthorSearch.toLowerCase()));
 
   return <SafeAreaView style={styles.safe}>
     <ExpoStatusBar style="light" />
     <StatusBar barStyle="light-content" backgroundColor={COLORS.green} />
+
     <View style={styles.topBar}>
-      <View style={styles.brandLine}><View style={styles.brandMark}><Text style={styles.brandMarkText}>B</Text></View><View><Text style={styles.brandName}>ENTRELINHAS</Text><Text style={styles.brandSub}>BIBLIOTECA & CULTURA</Text></View></View>
-      <Pressable onPress={() => { setPassword(''); setPasswordError(''); setAdminModal(true); }} style={styles.adminButton}><Text style={styles.adminButtonText}>Área administrativa</Text></Pressable>
+      <View style={styles.brandLine}>
+        <View style={styles.brandMark}><Text style={styles.brandMarkText}>B</Text></View>
+        <View>
+          <Text style={styles.brandName}>ENTRELINHAS</Text>
+          <Text style={styles.brandSub}>BIBLIOTECA & CULTURA</Text>
+        </View>
+      </View>
+      <Pressable onPress={() => { setPassword(''); setPasswordError(''); setAdminModal(true); }} style={styles.adminButton}>
+        <Text style={styles.adminButtonText}>Área administrativa</Text>
+      </Pressable>
     </View>
-    <View style={styles.hero}><Text style={styles.heroKicker}>UM UNIVERSO EM CADA PÁGINA</Text><Text style={styles.heroCopy}>Explore grandes obras, descubra novas leituras e conheça quem está por trás de cada história.</Text><View style={styles.heroOrnament}><View style={styles.heroLine} /><Text style={styles.heroStar}>*</Text><View style={styles.heroLine} /></View></View>
+
+    <View style={styles.hero}>
+      <Text style={styles.heroKicker}>UM UNIVERSO EM CADA PÁGINA</Text>
+      <Text style={styles.heroCopy}>Explore grandes obras, descubra novas leituras e conheça quem está por trás de cada história.</Text>
+      <View style={styles.heroOrnament}>
+        <View style={styles.heroLine} />
+        <Text style={styles.heroStar}>*</Text>
+        <View style={styles.heroLine} />
+      </View>
+    </View>
+
     <View style={styles.main}>
-      <View style={styles.tabs}><Pressable onPress={() => { setTab('livros'); setBusca(''); }} style={[styles.tab, tab === 'livros' && styles.tabActive]}><Text style={[styles.tabText, tab === 'livros' && styles.tabTextActive]}>▤  Livros</Text></Pressable><Pressable onPress={() => { setTab('autores'); setBusca(''); }} style={[styles.tab, tab === 'autores' && styles.tabActive]}><Text style={[styles.tabText, tab === 'autores' && styles.tabTextActive]}>♙  Autores</Text></Pressable></View>
-      <View style={styles.searchBox}><Text style={styles.searchIcon}>⌕</Text><TextInput value={busca} onChangeText={setBusca} placeholder={tab === 'livros' ? 'Buscar por título, autor ou categoria...' : 'Buscar um autor...'} placeholderTextColor="#8B968F" style={styles.searchInput} /><Pressable onPress={() => setBusca('')}><Text style={styles.clearSearch}>×</Text></Pressable></View>
-      {carregando ? <View style={styles.centerState}><ActivityIndicator size="large" color={COLORS.green2} /><Text style={styles.stateText}>Preparando o acervo...</Text></View> : erro ? <View style={styles.centerState}><Text style={styles.errorTitle}>Não foi possível carregar a biblioteca</Text><Text style={styles.stateText}>{erro}</Text><ActionButton title="Tentar novamente" onPress={() => loadData()} /></View> : <FlatList
-        key={`${tab}-${columns}`} data={tab === 'livros' ? filteredBooks : filteredAuthors}
-        keyExtractor={(item) => String(item.id || item.nome)} numColumns={tab === 'livros' ? columns : 1}
-        renderItem={tab === 'livros' ? renderBook : renderAuthor}
-        ListHeaderComponent={listHeader}
-        ListEmptyComponent={<View style={styles.empty}><Text style={styles.emptyTitle}>Nada por aqui ainda</Text><Text style={styles.stateText}>Tente outro termo de pesquisa.</Text></View>}
-        contentContainerStyle={styles.listContent} columnWrapperStyle={tab === 'livros' ? styles.bookRow : undefined}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadData(true); }} tintColor={COLORS.green2} />}
-      />}
+      <View style={styles.tabs}>
+        <Pressable onPress={() => { setTab('livros'); setBusca(''); }} style={[styles.tab, tab === 'livros' && styles.tabActive]}>
+          <Text style={[styles.tabText, tab === 'livros' && styles.tabTextActive]}>▤  Livros</Text>
+        </Pressable>
+        <Pressable onPress={() => { setTab('autores'); setBusca(''); }} style={[styles.tab, tab === 'autores' && styles.tabActive]}>
+          <Text style={[styles.tabText, tab === 'autores' && styles.tabTextActive]}>♙  Autores</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.searchBox}>
+        <Text style={styles.searchIcon}>⌕</Text>
+        <TextInput value={busca} onChangeText={setBusca} placeholder={tab === 'livros' ? 'Buscar por título, autor ou categoria...' : 'Buscar um autor...'} placeholderTextColor="#8B968F" style={styles.searchInput} />
+        <Pressable onPress={() => setBusca('')}><Text style={styles.clearSearch}>×</Text></Pressable>
+      </View>
+
+      {carregando ? (
+        <View style={styles.centerState}>
+          <ActivityIndicator size="large" color={COLORS.green2} />
+          <Text style={styles.stateText}>Preparando o acervo...</Text>
+        </View>
+      ) : erro ? (
+        <View style={styles.centerState}>
+          <Text style={styles.errorTitle}>Não foi possível carregar a biblioteca</Text>
+          <Text style={styles.stateText}>{erro}</Text>
+          <ActionButton title="Tentar novamente" onPress={() => loadData()} />
+        </View>
+      ) : (
+        <FlatList
+          key={`${tab}-${columns}`}
+          data={tab === 'livros' ? filteredBooks : filteredAuthors}
+          keyExtractor={(item) => String(item.id || item.nome)}
+          numColumns={tab === 'livros' ? columns : 1}
+          renderItem={tab === 'livros' ? renderBook : renderAuthor}
+          ListHeaderComponent={listHeader}
+          ListEmptyComponent={<View style={styles.empty}><Text style={styles.emptyTitle}>Nada por aqui ainda</Text><Text style={styles.stateText}>Tente outro termo de pesquisa.</Text></View>}
+          contentContainerStyle={styles.listContent}
+          columnWrapperStyle={tab === 'livros' ? styles.bookRow : undefined}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadData(true); }} tintColor={COLORS.green2} />}
+        />
+      )}
     </View>
+
     <View style={styles.footer}><Text style={styles.footerText}>ENTRELINHAS  ·  UM CONVITE À LEITURA</Text></View>
 
-    {}
     <Modal visible={!!selectedBook} animationType="slide" onRequestClose={() => setSelectedBook(null)}>
-      <SafeAreaView style={styles.modalSafe}><View style={styles.modalTop}><Text style={styles.modalEyebrowLarge}>FICHA DA OBRA</Text><Pressable onPress={() => setSelectedBook(null)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable></View>
-        {detailLoading ? <View style={styles.centerState}><ActivityIndicator size="large" color={COLORS.green2} /><Text style={styles.stateText}>Consultando a obra na API...</Text></View> : selectedBook && <ScrollView contentContainerStyle={styles.detailContent}><View style={styles.bookDetailHero}><Cover uri={selectedBook.imagem_url} title={selectedBook.titulo} large /><View style={styles.detailMeta}><Text style={styles.bookCategory}>{selectedBook.categoria}</Text><Text style={styles.detailTitle}>{selectedBook.titulo}</Text><Text style={styles.detailAuthor}>{selectedBook.autor}</Text><Text style={styles.detailYear}>Publicado em {selectedBook.ano}</Text></View></View><View style={styles.detailRule} /><Text style={styles.detailSectionTitle}>Sobre esta obra</Text><Text style={styles.synopsis}>{selectedBook.sinopse || 'Sinopse ainda não cadastrada.'}</Text><View style={styles.detailRule} /><Text style={styles.detailSectionTitle}>Sobre o autor</Text><Pressable onPress={() => { const a = autores.find((x) => x.id === selectedBook.autor_id || x.nome === selectedBook.autor); if (a) { setSelectedBook(null); setSelectedAuthor(a); } }} style={styles.authorInline}><View style={styles.authorMini}><Text style={styles.authorMiniText}>{initials(selectedBook.autor)}</Text></View><View style={{ flex: 1 }}><Text style={styles.authorName}>{selectedBook.autor}</Text><Text style={styles.authorOrigin}>Conheça a trajetória e as obras</Text></View><Text style={styles.chevron}>›</Text></Pressable></ScrollView>}
-      </SafeAreaView>
-    </Modal>
-
-    {}
-    <Modal visible={!!selectedAuthor} animationType="slide" onRequestClose={() => setSelectedAuthor(null)}>
-      <SafeAreaView style={styles.modalSafe}><View style={styles.modalTop}><Text style={styles.modalEyebrowLarge}>PERFIL DO AUTOR</Text><Pressable onPress={() => setSelectedAuthor(null)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable></View>
-        {selectedAuthor && <ScrollView contentContainerStyle={styles.detailContent}><View style={styles.authorHero}><AuthorAvatar author={selectedAuthor} large /><Text style={styles.detailTitle}>{selectedAuthor.nome}</Text><Text style={styles.authorOrigin}>{selectedAuthor.nacionalidade || 'Nacionalidade não informada'}</Text><Text style={styles.detailYear}>{selectedAuthor.nascimento || 'Data não informada'}{selectedAuthor.falecimento ? ` — ${selectedAuthor.falecimento}` : ' —'}</Text></View><View style={styles.detailRule} /><Text style={styles.detailSectionTitle}>Vida, obra e processo criativo</Text>{(selectedAuthor.biografia || '').split(/\n\s*\n/).filter(Boolean).map((paragraph, index) => <Text key={index} style={styles.synopsis}>{paragraph}</Text>)}<View style={styles.detailRule} /><Text style={styles.detailSectionTitle}>Obras presentes no acervo</Text><View style={styles.authorWorksGrid}>{livros.filter((b) => b.autor_id === selectedAuthor.id || b.autor === selectedAuthor.nome).map((book) => <Pressable key={book.id} style={styles.bookCard} onPress={() => { setSelectedAuthor(null); openBook(book); }}><Cover uri={book.imagem_url} title={book.titulo} /><View style={styles.bookInfo}><Text style={styles.bookCategory}>{book.categoria}</Text><Text style={styles.bookTitle} numberOfLines={2}>{book.titulo}</Text><Text style={styles.bookYear}>{book.ano}</Text></View></Pressable>)}</View></ScrollView>}
-      </SafeAreaView>
-    </Modal>
-
-    {}
-    
-<Modal visible={adminModal} transparent animationType="fade" onRequestClose={() => setAdminModal(false)}>
-  <View style={styles.overlay}>
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.dialogWrap}>
-      <View style={styles.dialog}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 5 }}>
-          <View style={styles.dialogIcon}>
-            <Text style={styles.dialogIconText}>⌑</Text>
-          </View>
-          <Text style={[styles.dialogTitle, { flex: 1 }]}>Acesso restrito</Text>
+      <SafeAreaView style={styles.modalSafe}>
+        <View style={styles.modalTop}>
+          <Text style={styles.modalEyebrowLarge}>FICHA DA OBRA</Text>
+          <Pressable onPress={() => setSelectedBook(null)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable>
         </View>
-        <Text style={styles.dialogCopy}>A administração é protegida. Informe a senha para cadastrar, editar ou excluir livros e autores.</Text>
-        <Field label="Senha administrativa" value={password} onChangeText={setPassword} placeholder="Digite a senha" secureTextEntry />
-        {passwordError ? <Text style={styles.inlineError}>{passwordError}</Text> : null}
-        <ActionButton title={busy ? 'Verificando...' : 'Entrar na administração'} onPress={verifyAdmin} disabled={busy} />
-        <ActionButton title="Cancelar" variant="ghost" onPress={() => setAdminModal(false)} />
-      </View>
-    </KeyboardAvoidingView>
-  </View>
-</Modal>
+        {detailLoading ? (
+          <View style={styles.centerState}>
+            <ActivityIndicator size="large" color={COLORS.green2} />
+            <Text style={styles.stateText}>Consultando a obra na API...</Text>
+          </View>
+        ) : selectedBook && (
+          <ScrollView contentContainerStyle={styles.detailContent}>
+            <View style={styles.bookDetailHero}>
+              <Cover uri={selectedBook.imagem_url} title={selectedBook.titulo} large />
+              <View style={styles.detailMeta}>
+                <Text style={styles.bookCategory}>{selectedBook.categoria}</Text>
+                <Text style={styles.detailTitle}>{selectedBook.titulo}</Text>
+                <Text style={styles.detailAuthor}>{selectedBook.autor}</Text>
+                <Text style={styles.detailYear}>Publicado em {selectedBook.ano}</Text>
+              </View>
+            </View>
+            <View style={styles.detailRule} />
+            <Text style={styles.detailSectionTitle}>Sobre esta obra</Text>
+            <Text style={styles.synopsis}>{selectedBook.sinopse || 'Sinopse ainda não cadastrada.'}</Text>
+            <View style={styles.detailRule} />
+            <Text style={styles.detailSectionTitle}>Sobre o autor</Text>
+            <Pressable onPress={() => {
+              const a = autores.find((x) => x.id === selectedBook.autor_id || x.nome === selectedBook.autor);
+              if (a) { setSelectedBook(null); setSelectedAuthor(a); }
+            }} style={styles.authorInline}>
+              <View style={styles.authorMini}><Text style={styles.authorMiniText}>{initials(selectedBook.autor)}</Text></View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.authorName}>{selectedBook.autor}</Text>
+                <Text style={styles.authorOrigin}>Conheça a trajetória e as obras</Text>
+              </View>
+              <Text style={styles.chevron}>›</Text>
+            </Pressable>
+          </ScrollView>
+        )}
+      </SafeAreaView>
+    </Modal>
 
-    {}
+    <Modal visible={!!selectedAuthor} animationType="slide" onRequestClose={() => setSelectedAuthor(null)}>
+      <SafeAreaView style={styles.modalSafe}>
+        <View style={styles.modalTop}>
+          <Text style={styles.modalEyebrowLarge}>PERFIL DO AUTOR</Text>
+          <Pressable onPress={() => setSelectedAuthor(null)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable>
+        </View>
+        {selectedAuthor && (
+          <ScrollView contentContainerStyle={styles.detailContent}>
+            <View style={styles.authorHero}>
+              <AuthorAvatar author={selectedAuthor} large />
+              <Text style={styles.detailTitle}>{selectedAuthor.nome}</Text>
+              <Text style={styles.authorOrigin}>{selectedAuthor.nacionalidade || 'Nacionalidade não informada'}</Text>
+              <Text style={styles.detailYear}>{selectedAuthor.nascimento || 'Data não informada'}{selectedAuthor.falecimento ? ` — ${selectedAuthor.falecimento}` : ' —'}</Text>
+            </View>
+            <View style={styles.detailRule} />
+            <Text style={styles.detailSectionTitle}>Vida, obra e processo criativo</Text>
+            {(selectedAuthor.biografia || '').split(/\n\s*\n/).filter(Boolean).map((paragraph, index) => <Text key={index} style={styles.synopsis}>{paragraph}</Text>)}
+            <View style={styles.detailRule} />
+            <Text style={styles.detailSectionTitle}>Obras presentes no acervo</Text>
+            <View style={styles.authorWorksGrid}>
+              {livros.filter((b) => b.autor_id === selectedAuthor.id || b.autor === selectedAuthor.nome).map((book) => (
+                <Pressable key={book.id} style={styles.bookCard} onPress={() => { setSelectedAuthor(null); openBook(book); }}>
+                  <Cover uri={book.imagem_url} title={book.titulo} />
+                  <View style={styles.bookInfo}>
+                    <Text style={styles.bookCategory}>{book.categoria}</Text>
+                    <Text style={styles.bookTitle} numberOfLines={2}>{book.titulo}</Text>
+                    <Text style={styles.bookYear}>{book.ano}</Text>
+                  </View>
+                </Pressable>
+              ))}
+            </View>
+          </ScrollView>
+        )}
+      </SafeAreaView>
+    </Modal>
+
+    <Modal visible={adminModal} transparent animationType="fade" onRequestClose={() => setAdminModal(false)}>
+      <View style={styles.overlay}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.dialogWrap}>
+          <View style={styles.dialog}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 5 }}>
+              <View style={styles.dialogIcon}><Text style={styles.dialogIconText}>⌑</Text></View>
+              <Text style={[styles.dialogTitle, { flex: 1 }]}>Acesso restrito</Text>
+            </View>
+            <Text style={styles.dialogCopy}>A administração é protegida. Informe a senha para cadastrar, editar ou excluir livros e autores.</Text>
+            <Field label="Senha administrativa" value={password} onChangeText={setPassword} placeholder="Digite a senha" secureTextEntry />
+            {passwordError ? <Text style={styles.inlineError}>{passwordError}</Text> : null}
+            <ActionButton title={busy ? 'Verificando...' : 'Entrar na administração'} onPress={verifyAdmin} disabled={busy} />
+            <ActionButton title="Cancelar" variant="ghost" onPress={() => setAdminModal(false)} />
+          </View>
+        </KeyboardAvoidingView>
+      </View>
+    </Modal>
+
     <Modal visible={adminPanel} animationType="slide" onRequestClose={logoutAdmin}>
-      <SafeAreaView style={styles.modalSafe}><View style={styles.modalTop}><View><Text style={styles.adminHeading}>Gerenciar acervo</Text></View><Pressable onPress={logoutAdmin} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable></View>
+      <SafeAreaView style={styles.modalSafe}>
+        <View style={styles.modalTop}>
+          <View><Text style={styles.adminHeading}>Gerenciar acervo</Text></View>
+          <Pressable onPress={logoutAdmin} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable>
+        </View>
         <ScrollView contentContainerStyle={styles.adminContent}>
           <Text style={styles.adminIntro}>As alterações são enviadas diretamente à API e atualizam o catálogo de livros e autores.</Text>
-          <View style={styles.tabs}><Pressable onPress={() => setAdminTab('livros')} style={[styles.tab, adminTab === 'livros' && styles.tabActive]}><Text style={[styles.tabText, adminTab === 'livros' && styles.tabTextActive]}>▤  Livros</Text></Pressable><Pressable onPress={() => setAdminTab('autores')} style={[styles.tab, adminTab === 'autores' && styles.tabActive]}><Text style={[styles.tabText, adminTab === 'autores' && styles.tabTextActive]}>♙  Autores</Text></Pressable></View>
-          {adminTab === 'livros' ? <>
-          <ActionButton title="＋  Adicionar novo livro" onPress={openCreate} />
-          <View style={styles.adminSearch}><TextInput value={adminBookSearch} onChangeText={setAdminBookSearch} placeholder="Buscar livro por título ou autor" placeholderTextColor="#8B968F" style={styles.searchInput} /></View>
-          <View style={styles.adminBooksGrid}>{visibleBooksAdmin.map((book) => <View key={book.id} style={styles.adminBookCard}>
-            <Cover uri={book.imagem_url} title={book.titulo} />
-            <View style={styles.bookInfo}><Text style={styles.bookCategory}>{book.categoria}</Text><Text style={styles.bookTitle} numberOfLines={2}>{book.titulo}</Text><Text style={styles.bookAuthor} numberOfLines={1}>{book.autor}</Text><Text style={styles.bookYear}>{book.ano}</Text>
-              <View style={styles.adminActions}><Pressable onPress={() => openEdit(book)} style={styles.editAction}><Text style={styles.editActionText}>Editar</Text></Pressable><Pressable onPress={() => deleteBook(book)} style={styles.deleteAction}><Text style={styles.deleteActionText}>Excluir</Text></Pressable></View>
-            </View>
-          </View>)}</View>
-          </> : <>
-          <Text style={styles.adminSectionTitle}>Autores ({autores.length})</Text>
-          <ActionButton title="＋  Adicionar autor" onPress={openAuthorCreate} />
-          <View style={styles.adminSearch}><TextInput value={adminAuthorSearch} onChangeText={setAdminAuthorSearch} placeholder="Buscar autor para editar ou excluir" placeholderTextColor="#8B968F" style={styles.searchInput} /></View>
-          {visibleAuthorsAdmin.map((author) => <View key={author.id} style={styles.authorCard}>
-            <AuthorAvatar author={author} />
-            <View style={styles.authorCardText}><Text style={styles.authorName}>{author.nome}</Text><Text style={styles.authorOrigin}>{author.nacionalidade || 'Nacionalidade não informada'}</Text><Text style={styles.authorBooks}>{author.quantidade_livros || 0} {(author.quantidade_livros || 0) === 1 ? 'obra no acervo' : 'obras no acervo'}</Text>
-              <View style={styles.adminActions}><Pressable onPress={() => openAuthorEdit(author)} style={styles.editAction}><Text style={styles.editActionText}>Editar</Text></Pressable><Pressable onPress={() => deleteAuthor(author)} style={styles.deleteAction}><Text style={styles.deleteActionText}>Excluir</Text></Pressable></View>
-            </View>
-          </View>)}
-          </>}
+          <View style={styles.tabs}>
+            <Pressable onPress={() => setAdminTab('livros')} style={[styles.tab, adminTab === 'livros' && styles.tabActive]}>
+              <Text style={[styles.tabText, adminTab === 'livros' && styles.tabTextActive]}>▤  Livros</Text>
+            </Pressable>
+            <Pressable onPress={() => setAdminTab('autores')} style={[styles.tab, adminTab === 'autores' && styles.tabActive]}>
+              <Text style={[styles.tabText, adminTab === 'autores' && styles.tabTextActive]}>♙  Autores</Text>
+            </Pressable>
+          </View>
+
+          {adminTab === 'livros' ? (
+            <>
+              <ActionButton title="＋  Adicionar novo livro" onPress={openCreate} />
+              <View style={styles.adminSearch}>
+                <TextInput value={adminBookSearch} onChangeText={setAdminBookSearch} placeholder="Buscar livro por título ou autor" placeholderTextColor="#8B968F" style={styles.searchInput} />
+              </View>
+              <View style={styles.adminBooksGrid}>
+                {visibleBooksAdmin.map((book) => (
+                  <View key={book.id} style={styles.adminBookCard}>
+                    <Cover uri={book.imagem_url} title={book.titulo} />
+                    <View style={styles.bookInfo}>
+                      <Text style={styles.bookCategory}>{book.categoria}</Text>
+                      <Text style={styles.bookTitle} numberOfLines={2}>{book.titulo}</Text>
+                      <Text style={styles.bookAuthor} numberOfLines={1}>{book.autor}</Text>
+                      <Text style={styles.bookYear}>{book.ano}</Text>
+                      <View style={styles.adminActions}>
+                        <Pressable onPress={() => openEdit(book)} style={styles.editAction}><Text style={styles.editActionText}>Editar</Text></Pressable>
+                        <Pressable onPress={() => deleteBook(book)} style={styles.deleteAction}><Text style={styles.deleteActionText}>Excluir</Text></Pressable>
+                      </View>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            </>
+          ) : (
+            <>
+              <Text style={styles.adminSectionTitle}>Autores ({autores.length})</Text>
+              <ActionButton title="＋  Adicionar autor" onPress={openAuthorCreate} />
+              <View style={styles.adminSearch}>
+                <TextInput value={adminAuthorSearch} onChangeText={setAdminAuthorSearch} placeholder="Buscar autor para editar ou excluir" placeholderTextColor="#8B968F" style={styles.searchInput} />
+              </View>
+              {visibleAuthorsAdmin.map((author) => (
+                <View key={author.id} style={styles.authorCard}>
+                  <AuthorAvatar author={author} />
+                  <View style={styles.authorCardText}>
+                    <Text style={styles.authorName}>{author.nome}</Text>
+                    <Text style={styles.authorOrigin}>{author.nacionalidade || 'Nacionalidade não informada'}</Text>
+                    <Text style={styles.authorBooks}>{author.quantidade_livros || 0} {(author.quantidade_livros || 0) === 1 ? 'obra no acervo' : 'obras no acervo'}</Text>
+                    <View style={styles.adminActions}>
+                      <Pressable onPress={() => openAuthorEdit(author)} style={styles.editAction}><Text style={styles.editActionText}>Editar</Text></Pressable>
+                      <Pressable onPress={() => deleteAuthor(author)} style={styles.deleteAction}><Text style={styles.deleteActionText}>Excluir</Text></Pressable>
+                    </View>
+                  </View>
+                </View>
+              ))}
+            </>
+          )}
         </ScrollView>
       </SafeAreaView>
     </Modal>
 
-    {}
     <Modal visible={authorFormVisible} animationType="slide" onRequestClose={() => setAuthorFormVisible(false)}>
-      <SafeAreaView style={styles.modalSafe}><View style={styles.modalTop}><View><Text style={styles.modalEyebrow}>ADMINISTRAÇÃO</Text><Text style={styles.adminHeading}>{authorEditing ? 'Editar autor' : 'Adicionar autor'}</Text></View><Pressable onPress={() => setAuthorFormVisible(false)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable></View>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView contentContainerStyle={styles.formContent}><Text style={styles.formIntro}>Cadastre informações biográficas verificadas sobre a trajetória e o processo criativo do autor.</Text><Field label="Nome completo" value={authorForm.nome} onChangeText={(v) => setAuthorForm({ ...authorForm, nome: v })} /><Field label="Nacionalidade" value={authorForm.nacionalidade} onChangeText={(v) => setAuthorForm({ ...authorForm, nacionalidade: v })} /><Field label="Nascimento" value={authorForm.nascimento} onChangeText={(v) => setAuthorForm({ ...authorForm, nascimento: v })} placeholder="Ex.: 1839" /><Field label="Falecimento (opcional)" value={authorForm.falecimento} onChangeText={(v) => setAuthorForm({ ...authorForm, falecimento: v })} /><Field label="URL da imagem (opcional)" value={authorForm.imagem_url} onChangeText={(v) => setAuthorForm({ ...authorForm, imagem_url: v })} placeholder="https://..." /><Field label="Biografia" value={authorForm.biografia} onChangeText={(v) => setAuthorForm({ ...authorForm, biografia: v })} multiline placeholder="Escreva uma biografia com pelo menos 40 caracteres..." /><ActionButton title={busy ? 'Salvando...' : authorEditing ? 'Salvar alterações' : 'Cadastrar autor'} onPress={saveAuthor} disabled={busy} /><ActionButton title="Cancelar" variant="ghost" onPress={() => setAuthorFormVisible(false)} /></ScrollView></KeyboardAvoidingView>
+      <SafeAreaView style={styles.modalSafe}>
+        <View style={styles.modalTop}>
+          <View>
+            <Text style={styles.modalEyebrow}>ADMINISTRAÇÃO</Text>
+            <Text style={styles.adminHeading}>{authorEditing ? 'Editar autor' : 'Adicionar autor'}</Text>
+          </View>
+          <Pressable onPress={() => setAuthorFormVisible(false)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable>
+        </View>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <ScrollView contentContainerStyle={styles.formContent}>
+            <Text style={styles.formIntro}>Cadastre informações biográficas verificadas sobre a trajetória e o processo criativo do autor.</Text>
+            <Field label="Nome completo" value={authorForm.nome} onChangeText={(v) => setAuthorForm({ ...authorForm, nome: v })} />
+            <Field label="Nacionalidade" value={authorForm.nacionalidade} onChangeText={(v) => setAuthorForm({ ...authorForm, nacionalidade: v })} />
+            <Field label="Nascimento" value={authorForm.nascimento} onChangeText={(v) => setAuthorForm({ ...authorForm, nascimento: v })} placeholder="Ex.: 1839" />
+            <Field label="Falecimento (opcional)" value={authorForm.falecimento} onChangeText={(v) => setAuthorForm({ ...authorForm, falecimento: v })} />
+            <Field label="URL da imagem (opcional)" value={authorForm.imagem_url} onChangeText={(v) => setAuthorForm({ ...authorForm, imagem_url: v })} placeholder="https://..." />
+            <Field label="Biografia" value={authorForm.biografia} onChangeText={(v) => setAuthorForm({ ...authorForm, biografia: v })} multiline placeholder="Escreva uma biografia com pelo menos 40 caracteres..." />
+            <ActionButton title={busy ? 'Salvando...' : authorEditing ? 'Salvar alterações' : 'Cadastrar autor'} onPress={saveAuthor} disabled={busy} />
+            <ActionButton title="Cancelar" variant="ghost" onPress={() => setAuthorFormVisible(false)} />
+          </ScrollView>
+        </KeyboardAvoidingView>
       </SafeAreaView>
     </Modal>
 
-    {/* Formulário */}
     <Modal visible={formVisible} animationType="slide" onRequestClose={() => setFormVisible(false)}>
-      <SafeAreaView style={styles.modalSafe}><View style={styles.modalTop}><View><Text style={styles.modalEyebrow}>ACERVO</Text><Text style={styles.adminHeading}>{editing ? 'Editar livro' : 'Adicionar livro'}</Text></View><Pressable onPress={() => setFormVisible(false)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable></View>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}><ScrollView contentContainerStyle={styles.formContent}><Text style={styles.formIntro}>Preencha os dados da obra. Uma boa sinopse ajuda o leitor a entender o contexto, os personagens e os temas do livro.</Text><Field label="Título" value={form.titulo} onChangeText={(v) => setForm({ ...form, titulo: v })} /><Field label="Autor" value={form.autor} onChangeText={(v) => setForm({ ...form, autor: v })} /><View style={styles.formRow}><View style={{ flex: 0.7 }}><Field label="Ano de publicação" value={form.ano} onChangeText={(v) => setForm({ ...form, ano: v })} keyboardType="numeric" /></View><View style={{ flex: 1 }}><Field label="Categoria" value={form.categoria} onChangeText={(v) => setForm({ ...form, categoria: v })} /></View></View><Field label="URL da capa (opcional)" value={form.imagem_url} onChangeText={(v) => setForm({ ...form, imagem_url: v })} placeholder="https://..." /><Field label="Sinopse detalhada" value={form.sinopse} onChangeText={(v) => setForm({ ...form, sinopse: v })} multiline placeholder="Apresente o contexto, os personagens centrais, os conflitos e os temas da obra..." /><Text style={styles.helperText}>Prefira um texto autoral e informativo, com contexto suficiente para despertar interesse sem revelar o desfecho.</Text><ActionButton title={busy ? 'Salvando...' : editing ? 'Salvar alterações' : 'Adicionar ao acervo'} onPress={saveBook} disabled={busy} /><ActionButton title="Cancelar" variant="ghost" onPress={() => setFormVisible(false)} /></ScrollView></KeyboardAvoidingView>
+      <SafeAreaView style={styles.modalSafe}>
+        <View style={styles.modalTop}>
+          <View>
+            <Text style={styles.modalEyebrow}>ACERVO</Text>
+            <Text style={styles.adminHeading}>{editing ? 'Editar livro' : 'Adicionar livro'}</Text>
+          </View>
+          <Pressable onPress={() => setFormVisible(false)} style={styles.closeButton}><Text style={styles.closeText}>×</Text></Pressable>
+        </View>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <ScrollView contentContainerStyle={styles.formContent}>
+            <Text style={styles.formIntro}>Preencha os dados da obra. Uma boa sinopse ajuda o leitor a entender o contexto, os personagens e os temas do livro.</Text>
+            <Field label="Título" value={form.titulo} onChangeText={(v) => setForm({ ...form, titulo: v })} />
+            <Field label="Autor" value={form.autor} onChangeText={(v) => setForm({ ...form, autor: v })} />
+            <View style={styles.formRow}>
+              <View style={{ flex: 0.7 }}>
+                <Field label="Ano de publicação" value={form.ano} onChangeText={(v) => setForm({ ...form, ano: v })} keyboardType="numeric" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Field label="Categoria" value={form.categoria} onChangeText={(v) => setForm({ ...form, categoria: v })} />
+              </View>
+            </View>
+            <Field label="URL da capa (opcional)" value={form.imagem_url} onChangeText={(v) => setForm({ ...form, imagem_url: v })} placeholder="https://..." />
+            <Field label="Sinopse detalhada" value={form.sinopse} onChangeText={(v) => setForm({ ...form, sinopse: v })} multiline placeholder="Apresente o contexto, os personagens centrais, os conflitos e os temas da obra..." />
+            <Text style={styles.helperText}>Prefira um texto autoral e informativo, com contexto suficiente para despertar interesse sem revelar o desfecho.</Text>
+            <ActionButton title={busy ? 'Salvando...' : editing ? 'Salvar alterações' : 'Adicionar ao acervo'} onPress={saveBook} disabled={busy} />
+            <ActionButton title="Cancelar" variant="ghost" onPress={() => setFormVisible(false)} />
+          </ScrollView>
+        </KeyboardAvoidingView>
       </SafeAreaView>
     </Modal>
   </SafeAreaView>;
