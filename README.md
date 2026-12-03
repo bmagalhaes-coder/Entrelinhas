@@ -2,49 +2,62 @@
 
 O **Entrelinhas** é um aplicativo de biblioteca digital desenvolvido com **React Native + Expo** e uma API em **Python + FastAPI**. O aplicativo apresenta livros, capas, sinopses e perfis biográficos dos autores. A área administrativa permite cadastrar, editar e excluir livros e autores, protegida por senha.
 
-Como executar o aplicativo pelo navegador do computador
-1- Abra o repositório no Github pelo link enviado
-2- Clique em Code
-3- Copie o link que aparecer
-4- Abra o VS Code
-5- Cole o link na barra de pesquisa superior
-6- Crie um arquivo .env dentro da pasta api_biblioteca
-7- Cole o código abaixo:
+## Como executar o aplicativo pelo navegador do computador
+
+1. Abra o repositório no GitHub pelo link enviado.
+2. Clique em **Code**.
+3. Copie o link que aparecer.
+4. Abra o **VS Code**.
+5. Cole o link na barra de pesquisa superior (para clonar o repositório).
+6. Crie um arquivo `.env` dentro da pasta `api_biblioteca`.
+7. Cole o código abaixo dentro do arquivo `.env`:
+
+```env
 # Senha que permite usar o banco de dados
 # Mostrar a senha do banco de dados não é algo seguro, mas como esse projeto não
-# vai ser realmente utilizado decidimos colocar aqui para facilitar o seu acesso 14
-SUPABASE_DATABASE_URL=postgresql://
-postgres.eujvdavyoetmjykoameq:ECUsvAxtEZGQbiT0@aws-1-us-
-east-2.pooler.supabase.com:5432/postgres
+# vai ser realmente utilizado decidimos colocar aqui para facilitar o seu acesso
+SUPABASE_DATABASE_URL=postgresql://postgres.eujvdavyoetmjykoameq:ECUsvAxtEZGQbiT0@aws-1-us-east-2.pooler.supabase.com:5432/postgres
+
 # Senha solicitada pela área administrativa do aplicativo
 # Caso queira alterar basta editar o texto após a igualdade
 BIBLIOTECA_ADMIN_PASSWORD=b123
+
 # Origens locais do Expo Web
-BIBLIOTECA_CORS_ORIGINS=http://localhost:8081,http://127.0.0.1:8081,http://
-localhost:8082,http://127.0.0.1:8082
-7- Se estiver utilizando uma rede institucional saia dela, de preferência se conecte
-ao roteador do celular ou de algum outro local com boa internet.
-8- Abra um terminal e Powershell e digite os comandos abaixo.
+BIBLIOTECA_CORS_ORIGINS=http://localhost:8081,http://127.0.0.1:8081,http://localhost:8082,http://127.0.0.1:8082
+```
+
+8. Se estiver utilizando uma rede institucional, saia dela. De preferência, conecte-se ao roteador do celular ou a alguma outra rede com boa conexão à internet.
+9. Abra um terminal **PowerShell** e digite os comandos abaixo:
+
+```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 cd api_biblioteca
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 python -m uvicorn main:app --host 127.0.0.1 --port 8000
-9- A API estará em execução na porta 8000. Para verificar seu funcionamento e
-visualizar a documentação dos endpoints, basta abrir no navegador: http://
-127.0.0.1:8000/docs
-10- Abra um segundo terminal Powershell e digite os comandos abaixo.
+```
+
+10. A API estará em execução na porta `8000`. Para verificar seu funcionamento e visualizar a documentação dos endpoints, basta abrir no navegador: `http://127.0.0`
+11. Abra um segundo terminal **PowerShell** e digite os comandos abaixo:
+
+```powershell
 cd aplicativo_biblioteca
 npm install
 $env:EXPO_PUBLIC_API_URL="http://127.0.0.1:8000"
 npx expo start
-W
-11- Caso as dependências específicas para execução Web ainda não estejam
-instaladas, pode ser necessário executar: npx expo install react-dom react-native-
-web. Depois da instalação, basta dar control+C e pressionar W.
-12- Teste o aplicativo a vontade, a senha administrativa é b123, mas pode ser
-alterada.
+```
+*(Após iniciar o Expo, pressione a tecla `W` no terminal para abrir no navegador).*
+
+12. Caso as dependências específicas para execução Web ainda não estejam instaladas, execute o comando abaixo, pressione `Ctrl + C` após a instalação e depois pressione `W` novamente:
+
+```powershell
+npx expo install react-dom react-native-web
+```
+
+13. Teste o aplicativo à vontade! A senha administrativa padrão é `b123`, mas pode ser alterada no arquivo `.env`.
+
+---
 
 ## 1. Arquitetura
 
