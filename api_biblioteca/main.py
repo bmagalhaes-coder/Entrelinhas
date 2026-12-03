@@ -572,6 +572,7 @@ def atualizar_livro(
 
 
 # DELETE - Excluir um livro
+
 @app.delete("/livros/{id}")
 def excluir_livro(
     id: int,
@@ -585,13 +586,15 @@ def excluir_livro(
     if livro is None:
         raise HTTPException(
             status_code=404,
-            detail="Livro não encontrado"
+            detail="Livro não encontrado."
         )
 
+    # Guardar os dados antes da exclusão.
     livro_removido = {
         "id": livro.id,
         "titulo": livro.titulo,
         "autor": livro.autor,
+        "autor_id": livro.autor_id,
         "ano": livro.ano,
         "categoria": livro.categoria,
         "imagem_url": livro.imagem_url,
@@ -608,15 +611,33 @@ def excluir_livro(
     autor_generico_excluido = False
 
     try:
+        # Primeiro exclui o livro.
         db.delete(livro)
         db.flush()
 
-        if autor_obj is not None and autor_obj.generico:
+        if autor_obj is not None:
+            # Verifica se ainda existem livros relacionados.
             outros_livros = db.query(models.Livro).filter(
                 models.Livro.autor_id == autor_obj.id
             ).count()
 
-            if outros_livros == 0:
+            # Reconhece também fichas genéricas antigas,
+            # criadas antes da implementação do campo generico.
+            biografia = (autor_obj.biografia or "").lower()
+
+            ficha_generica_antiga = (
+                "ficha genérica" in biografia
+                or "ficha generica" in biografia
+                or "autor(a) desta obra cadastrada" in biografia
+            )
+
+            eh_generico = (
+                bool(autor_obj.generico)
+                or ficha_generica_antiga
+            )
+
+            # Exclui o autor genérico somente se não possuir livros.
+            if outros_livros == 0 and eh_generico:
                 db.delete(autor_obj)
                 autor_generico_excluido = True
 
